@@ -134,6 +134,18 @@ Generate media with ffmpeg when needed, e.g. `ffmpeg -f lavfi -i "sine=frequency
 
 Markdown-syntax references (`[doc](/media/blogs/my-post/file.pdf)`) are base-prefixed automatically by the build.
 
+#### Document download cards
+
+A link to a document file that sits **alone in its own paragraph** renders as a download card (file-type badge, name, kind + size, and a dedicated download button) instead of an inline anchor:
+
+```markdown
+[Quarterly Report](/media/blogs/my-post/report.pdf)
+```
+
+Supported extensions: `pdf`, `doc`, `docx`, `xls`, `xlsx`, `ppt`, `pptx`, `odt`, `ods`, `odp`, `rtf`, `txt`, `csv`, `epub`, `zip`. Links with document extensions *inside* a sentence stay plain inline links — only a standalone paragraph link becomes a card. The card's main area opens the file (PDFs preview in the browser tab); the icon button forces a download via the `download` attribute.
+
+The file must exist under `public/media/` at build time — the plugin reads its size from disk and **fails the build** with the post path if it's missing. Upload flow is the same as other media: drop the file in `public/media/blogs/<slug>/`, or reference an absolute disk path (`F:\...\report.pdf`) and run `bun run build` locally so the resolver copies it in.
+
 ### Disk-absolute references (the resolver)
 
 You (or an agent) may reference files **outside the repo** by absolute disk path:

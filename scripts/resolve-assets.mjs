@@ -82,7 +82,7 @@ async function resolveFile(file) {
         .relative(path.dirname(file), path.join(ROOT, destRel))
         .replace(/\\/g, '/');
     } else {
-      replacement = SITE_BASE + 'media/blogs/' + slugDir + '/' + name;
+      replacement = SITE_BASE + '/media/blogs/' + slugDir + '/' + name;
     }
     text = text.split(match.groups.p).join(replacement);
   }

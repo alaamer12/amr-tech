@@ -1,0 +1,86 @@
+@use '../abstracts/variables' as v;
+@use '../abstracts/mixins' as m;
+
+// Download card for standalone document links (see lib/remark/attachments.mjs)
+.file-card {
+  display: flex;
+  align-items: stretch;
+  gap: v.$spacing-sm;
+  margin-block: v.$spacing-lg;
+  border: 1px solid var(--border);
+  border-radius: v.$radius-md;
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color v.$transition-fast;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+.file-card__main {
+  @include m.focus-visible;
+
+  display: flex;
+  align-items: center;
+  gap: v.$spacing-md;
+  flex: 1;
+  min-inline-size: 0;
+  padding: v.$spacing-md v.$spacing-lg;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.file-card__badge {
+  @include m.mono-label;
+
+  flex-shrink: 0;
+  padding: v.$spacing-2xs v.$spacing-xs;
+  border: 1px solid var(--border);
+  border-radius: v.$radius-sm;
+  color: var(--accent);
+}
+
+.file-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.file-card__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-card__meta {
+  font-family: var(--font-mono);
+  font-size: v.$text-label;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-card__download {
+  @include m.focus-visible;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: v.$spacing-lg;
+  border-inline-start: 1px solid var(--border);
+  color: var(--text-muted);
+  transition: color v.$transition-fast, background-color v.$transition-fast;
+
+  &:hover {
+    color: var(--accent);
+    background: var(--surface-2);
+  }
+
+  .file-card__icon {
+    flex-shrink: 0;
+  }
+}

@@ -12,7 +12,7 @@ export const createMediaBasePlugin = (base) =>
         for (const key of ['src', 'href', 'poster']) {
           const value = node.properties?.[key];
           if (typeof value === 'string' && value.startsWith('/media/')) {
-            ctx.setProperty(node, key, base + value.slice(1));
+            ctx.setProperty(node, key, base + value);
           }
         }
       },
