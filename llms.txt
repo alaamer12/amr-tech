@@ -9,6 +9,7 @@
 
 ## Posts & Document Collections
 
+- [Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams](https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/): v1, 2026-12-02, Software Engineering
 - [Designing Import-Free Declaration APIs in JavaScript](https://alaamer12.github.io/amr-tech/blogs/import-free-declaration-apis/): v1, 2026-11-25, Software Architecture
 - [Marketing Site vs. App Subdomain: How to Split example.com from app.example.com](https://alaamer12.github.io/amr-tech/blogs/marketing-site-vs-app-subdomain/): v1, 2026-11-25, Software Architecture
 - [The Blockiya Pattern: A Framework-Agnostic Architecture for UI Orchestration](https://alaamer12.github.io/amr-tech/blogs/blockiya/): v1, 2026-11-24, Software Architecture

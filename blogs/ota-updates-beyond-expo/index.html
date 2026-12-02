@@ -1,0 +1,535 @@
+<!DOCTYPE html><html lang="en" data-base="/amr-tech/"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams — Amr</title><meta name="description" content="How to ship OTA updates for Kotlin, Swift, Flutter and KMP apps without breaking App Store or Google Play rules: the four architectural tiers, tool comparison, and a crash-proof implementation blueprint."><link rel="canonical" href="https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/"><meta property="og:site_name" content="Amr"><meta property="og:title" content="Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams — Amr"><meta property="og:type" content="article"><meta property="og:url" content="https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/"><meta property="og:image" content="https://alaamer12.github.io/amr-tech/og-default.svg"><meta property="og:description" content="How to ship OTA updates for Kotlin, Swift, Flutter and KMP apps without breaking App Store or Google Play rules: the four architectural tiers, tool comparison, and a crash-proof implementation blueprint."><meta property="og:locale" content="en_US"><meta property="article:published_time" content="2026-12-02T00:00:00.000Z"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams — Amr"><meta name="twitter:description" content="How to ship OTA updates for Kotlin, Swift, Flutter and KMP apps without breaking App Store or Google Play rules: the four architectural tiers, tool comparison, and a crash-proof implementation blueprint."><meta name="twitter:image" content="https://alaamer12.github.io/amr-tech/og-default.svg"><link rel="alternate" type="application/rss+xml" title="Amr" href="/amr-tech/rss.xml"><link rel="sitemap" type="application/xml" href="/amr-tech/sitemap-index.xml"><link rel="icon" type="image/svg+xml" href="/amr-tech/favicon.svg"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/amr-tech/_astro/ClientRouter.astro_astro_type_script_index_0_lang.DXqcZz58.js"></script><script type="application/ld+json">[{"@context":"https://schema.org","@type":"BlogPosting","headline":"Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams","description":"How to ship OTA updates for Kotlin, Swift, Flutter and KMP apps without breaking App Store or Google Play rules: the four architectural tiers, tool comparison, and a crash-proof implementation blueprint.","url":"https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/","image":"https://alaamer12.github.io/amr-tech/og-default.svg","datePublished":"2026-12-02T00:00:00.000Z","dateModified":"2026-12-02T00:00:00.000Z","inLanguage":"en","author":{"@type":"Person","name":"Amr"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://alaamer12.github.io/amr-tech//"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://alaamer12.github.io/amr-tech/blogs/"},{"@type":"ListItem","position":3,"name":"Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams","item":"https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/"}]}]</script><link rel="stylesheet" href="/amr-tech/_astro/BaseLayout.Ch-VgZW8.css"><style>@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
+</style><style>[data-astro-transition-scope="astro-nfpogox7-1"] { view-transition-name: astro-nfpogox7-1; }@layer astro { ::view-transition-old(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-astro-transition-scope="astro-nfpogox7-1"><script data-astro-rerun>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+        try {
+          document.documentElement.dataset.align = localStorage.getItem('align') || 'left';
+        } catch {
+          document.documentElement.dataset.align = 'left';
+        }
+      })();
+    </script><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><div class="site-header__inner"><a class="site-header__brand" href="/amr-tech/blogs/" aria-label="Amr home"><svg class="site-header__logo" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" opacity="0.08"></rect><path d="M9 22l7-12 7 12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="16" cy="24" r="1.6" fill="currentColor"></circle></svg>Amr</a><div class="align-toggle" role="group" aria-label="Content alignment"><button class="align-toggle__btn" type="button" data-align="left" aria-label="Align content left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="18" y2="18"></line></svg></button><button class="align-toggle__btn" type="button" data-align="center" aria-label="Align content center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="6" y1="12" x2="18" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg></button><button class="align-toggle__btn" type="button" data-align="right" aria-label="Align content right"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="6" y1="18" x2="21" y2="18"></line></svg></button></div><script type="module">function e(){let e=[...document.querySelectorAll(`[data-align]`)];function t(t){document.documentElement.dataset.align=t;for(let n of e)n.classList.toggle(`align-toggle__btn--active`,n.dataset.align===t),n.setAttribute(`aria-pressed`,String(n.dataset.align===t));try{localStorage.setItem(`align`,t)}catch{}}for(let n of e)n.addEventListener(`click`,()=>t(n.dataset.align??`left`)),n.classList.toggle(`align-toggle__btn--active`,n.dataset.align===document.documentElement.dataset.align)}document.addEventListener(`astro:page-load`,e);</script><nav class="site-header__actions" aria-label="Main"><a class="site-header__icon-link" href="/amr-tech/rss.xml" aria-label="RSS feed"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9H4v-9zm0-5a14 14 0 0 1 14 14h-4A10 10 0 0 0 4 10V6zm2.5-2A16.5 16.5 0 0 1 22.5 21h-4A12.5 12.5 0 0 0 6.5 8.5v-4.5z" opacity="0"></path><circle cx="6.18" cy="17.82" r="2.18"></circle><path d="M4 4.05v3.06c9.39.3 12.56 3.4 12.89 12.89h3.06C19.7 9.2 14.8 4.3 4 4.05zm0 6.12v3.06c3.9.24 6.6 2.95 6.82 6.82h3.06C15.53 14.23 11.77 10.47 4 10.17z"></path></svg></a><button class="theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle><svg class="theme-toggle__icon theme-toggle__icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="theme-toggle__icon theme-toggle__icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></button><script type="module">var e=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches,t=!1;function n(e){let t=innerWidth,n=innerHeight,r=t/2,i=n/2;if(e){let t=e.getBoundingClientRect();r=t.left+t.width/2,i=t.top+t.height/2}let a=Math.hypot(Math.max(r,t-r),Math.max(i,n-i));return{cx:r,cy:i,maxRadius:a,vw:t,vh:n}}function r(e){let t=`${e.cx/e.vw*100}%`,n=`${e.cy/e.vh*100}%`,r=e.maxRadius/(Math.hypot(e.vw,e.vh)/Math.SQRT2)*100;return[`circle(0% at ${t} ${n})`,`circle(${r}% at ${t} ${n})`]}function i(e){let t=document.createElement(`div`);return t.className=`morph-ring`,t.style.left=`${e.cx-e.maxRadius}px`,t.style.top=`${e.cy-e.maxRadius}px`,t.style.width=t.style.height=`${e.maxRadius*2}px`,t.style.viewTransitionName=`ring`,document.body.appendChild(t),t}function a(e){document.documentElement.dataset.theme=e?`dark`:`light`;try{localStorage.setItem(`theme`,e?`dark`:`light`)}catch{}}function o(a,o,s){if(t)return;if(typeof document.startViewTransition!=`function`||e()){o();return}let c=n(a),l=r(c),u=document.documentElement,d=null;t=!0,u.dataset.morphing=``,u.style.setProperty(`--morph-dur`,`${s}ms`),u.style.setProperty(`--morph-clip-from`,l[0]);let f=document.startViewTransition(()=>{o(),d=i(c)});f.finished.finally(()=>{t=!1,d?.remove(),delete u.dataset.morphing,u.style.removeProperty(`--morph-dur`),u.style.removeProperty(`--morph-clip-from`)}),f.ready.then(()=>{u.animate({clipPath:l},{duration:s,easing:`ease-in-out`,fill:`forwards`,pseudoElement:`::view-transition-new(root)`})}).catch(()=>{})}function s(){let e=document.querySelector(`[data-theme-toggle]`);e&&e.addEventListener(`click`,()=>{let t=document.documentElement.dataset.theme!==`dark`;o(e,()=>a(t),400)})}document.addEventListener(`astro:page-load`,s);</script></nav></div></header><main class="page" id="main-content"><script data-astro-rerun>(function(){const base = "/amr-tech/";
+const slug = "ota-updates-beyond-expo";
+const versionNums = [1];
+const latestVersion = 1;
+
+    (() => {
+      const q = new URLSearchParams(location.search).get('version');
+      if (!q) return;
+      const wanted = q === 'latest' ? latestVersion : Number(q);
+      const path = location.pathname;
+      const bare = base + 'blogs/' + slug + '/';
+      if (!Number.isInteger(wanted) || !versionNums.includes(wanted)) {
+        if (path !== bare) location.replace(bare);
+        else history.replaceState(null, '', bare);
+        return;
+      }
+      const target = wanted === latestVersion ? bare : bare + 'v' + wanted + '/';
+      if (path !== target) location.replace(target);
+      else history.replaceState(null, '', target);
+    })();
+  })();</script><div class="reading-progress" aria-hidden="true"></div><script type="module">var e=document.documentElement,t=!1;function n(){t=!1;let n=document.querySelector(`.reading-progress`);if(!n)return;let r=e.scrollHeight-e.clientHeight;n.style.setProperty(`--progress`,r>0?(e.scrollTop/r).toFixed(4):`0`)}function r(){t||(t=!0,requestAnimationFrame(n))}addEventListener(`scroll`,r,{passive:!0}),addEventListener(`resize`,r,{passive:!0}),document.addEventListener(`astro:page-load`,n);</script><div class="post-shell"><article class="post-column" data-pagefind-body><div class="post-topbar"><a class="post-back" href="/amr-tech/blogs/">← Blog</a><button class="copy-page" type="button" data-copy-page data-md-url="/amr-tech/blogs/ota-updates-beyond-expo.md"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span data-copy-label>Copy Page</span></button><script type="module">function e(){let e=document.querySelector(`[data-copy-page]`);if(!e)return;let t=e.querySelector(`[data-copy-label]`);e.addEventListener(`click`,async()=>{let n=e.getAttribute(`data-md-url`);t.textContent=`Copying…`;try{let e=await fetch(n).then(e=>{if(!e.ok)throw Error(`mirror missing`);return e.text()});await navigator.clipboard.writeText(e),t.textContent=`Copied ✓`}catch{t.textContent=`Copy failed`}setTimeout(()=>{t.textContent=`Copy Page`},2e3)})}document.addEventListener(`astro:page-load`,e);</script></div><header class="post-header"><div class="post-header__meta"><span class="meta-label">2 December 2026</span><span class="card__category">Software Engineering</span><span class="visually-hidden" data-pagefind-filter="category:Software Engineering"></span><span class="visually-hidden" data-pagefind-meta="date:2 December 2026"></span></div><h1 class="post-title post-header__title" lang="en" data-pagefind-meta="title">Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams</h1><p class="post-lede post-header__lede" lang="en">How to ship OTA updates for Kotlin, Swift, Flutter and KMP apps without breaking App Store or Google Play rules: the four architectural tiers, tool comparison, and a crash-proof implementation blueprint.</p><div class="post-tags"><a class="post-tag" href="/amr-tech/blogs/?tag=OTA%20updates">OTA updates</a><a class="post-tag" href="/amr-tech/blogs/?tag=mobile%20architecture">mobile architecture</a><a class="post-tag" href="/amr-tech/blogs/?tag=server-driven%20UI">server-driven UI</a><a class="post-tag" href="/amr-tech/blogs/?tag=Shorebird">Shorebird</a><a class="post-tag" href="/amr-tech/blogs/?tag=Kotlin%20Multiplatform">Kotlin Multiplatform</a><a class="post-tag" href="/amr-tech/blogs/?tag=SwiftUI">SwiftUI</a><a class="post-tag" href="/amr-tech/blogs/?tag=code%20push">code push</a></div></header><div class="toc-inline"><nav class="toc" aria-label="Table of contents"><h2 class="toc__title">Table of Contents</h2><ol class="toc__list"><li><a class="toc__link" href="#why-cant-compiled-apps-swap-code-like-react-native">Why can’t compiled apps swap code like React Native?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#what-do-the-store-rules-actually-allow">What do the store rules actually allow?</a></li><li class="toc__item--sub"><a class="toc__link" href="#three-enforcement-episodes-worth-remembering">Three enforcement episodes worth remembering</a></li></ul></li><li><a class="toc__link" href="#what-are-the-four-tiers-of-ota-for-non-javascript-apps">What are the four tiers of OTA for non-JavaScript apps?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#tier-1-is-remote-config-enough">Tier 1: Is remote config enough?</a></li><li class="toc__item--sub"><a class="toc__link" href="#tier-2-server-driven-ui">Tier 2: Server-driven UI</a></li><li class="toc__item--sub"><a class="toc__link" href="#tier-3-embedded-runtimes-and-custom-bytecode-vms">Tier 3: Embedded runtimes and custom bytecode VMs</a></li><li class="toc__item--sub"><a class="toc__link" href="#tier-4-store-backed-delivery">Tier 4: Store-backed delivery</a></li></ul></li><li><a class="toc__link" href="#which-approach-fits-your-team">Which approach fits your team?</a></li><li><a class="toc__link" href="#what-do-teams-underestimate-after-launch">What do teams underestimate after launch?</a></li><li><a class="toc__link" href="#how-do-you-build-a-production-ota-system">How do you build a production OTA system?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#protocol-and-compatibility-fingerprinting">Protocol and compatibility fingerprinting</a></li><li class="toc__item--sub"><a class="toc__link" href="#payload-economics-why-binary-diffing-matters">Payload economics: why binary diffing matters</a></li><li class="toc__item--sub"><a class="toc__link" href="#zero-trust-security-do-not-rely-on-tls-alone">Zero-trust security: do not rely on TLS alone</a></li><li class="toc__item--sub"><a class="toc__link" href="#the-three-state-loader-that-prevents-bricking">The three-state loader that prevents bricking</a></li><li class="toc__item--sub"><a class="toc__link" href="#capability-bridges-and-metering">Capability bridges and metering</a></li><li class="toc__item--sub"><a class="toc__link" href="#staged-canary-rollouts-with-automated-gates">Staged canary rollouts with automated gates</a></li></ul></li><li><a class="toc__link" href="#what-does-the-developer-workflow-look-like">What does the developer workflow look like?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#inner-loop-speed">Inner-loop speed</a></li><li class="toc__item--sub"><a class="toc__link" href="#crash-symbolication">Crash symbolication</a></li><li class="toc__item--sub"><a class="toc__link" href="#testing-gates">Testing gates</a></li></ul></li><li><a class="toc__link" href="#what-should-your-first-90-days-look-like">What should your first 90 days look like?</a></li><li><a class="toc__link" href="#frequently-asked-questions">Frequently Asked Questions</a><ul><li class="toc__item--sub"><a class="toc__link" href="#is-ota-allowed-on-the-app-store-and-google-play">Is OTA allowed on the App Store and Google Play?</a></li><li class="toc__item--sub"><a class="toc__link" href="#can-i-use-a-native-kotlin-or-swift-app-with-something-like-eas-update">Can I use a native Kotlin or Swift app with something like EAS Update?</a></li><li class="toc__item--sub"><a class="toc__link" href="#should-i-choose-sdui-or-an-embedded-runtime">Should I choose SDUI or an embedded runtime?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-do-ota-updates-only-apply-after-a-restart">Why do OTA updates only apply after a restart?</a></li><li class="toc__item--sub"><a class="toc__link" href="#what-is-the-biggest-security-mistake-in-custom-ota">What is the biggest security mistake in custom OTA?</a></li></ul></li><li><a class="toc__link" href="#conclusion-build-the-narrowest-ota-that-solves-your-real-problem">Conclusion: build the narrowest OTA that solves your real problem</a></li><li><a class="toc__link" href="#sources-and-notes">Sources and notes</a></li></ol></nav></div><div class="post-body" lang="en"><h1 id="over-the-air-updates-beyond-expo-a-2026-guide-for-native-flutter-and-kmp-teams">Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams</h1>
+<p>React Native teams get over-the-air (OTA) updates almost for free. Everyone else has to engineer them.</p>
+<p>If your app is written in Kotlin with Jetpack Compose, Swift with SwiftUI, Flutter, or a Rust/C++ core, there is no JavaScript bundle to swap. Your UI and logic are compiled into signed machine code, and both Apple and Google forbid downloading new native executables after install. So “EAS Update for native” does not exist as a drop-in product. What exists instead is a spectrum of store-compliant techniques, each with a different price.</p>
+<p>This guide maps that spectrum, compares the main tools, and lays out an implementation blueprint you can build on. It is written for mobile architects and engineering leads deciding whether OTA is worth the investment, and how to do it safely if so.</p>
+<blockquote>
+<p><strong>Key Takeaways</strong></p>
+<ul>
+<li>Compiled apps cannot hot-swap binaries. Every compliant OTA approach falls into one of four tiers: remote config, server-driven UI (SDUI), an embedded sandboxed runtime, or store-backed delivery.</li>
+<li>Choose the narrowest mechanism that solves your real bottleneck. For most small or stable teams, remote config, feature flags and staged store rollouts are enough.</li>
+<li>If you build your own runtime, treat OTA as authorized remote code execution: signed manifests, anti-rollback counters, an atomic three-state loader, and staged canary rollouts are non-negotiable.</li>
+<li>Operational costs hide in places teams forget: schema compatibility across old app versions, crash symbolication for patched code, and the fact that updates only activate on the next cold start.</li>
+</ul>
+</blockquote>
+<h2 id="why-cant-compiled-apps-swap-code-like-react-native">Why can’t compiled apps swap code like React Native?</h2>
+<p>Because the code lives inside OS-signed binaries, and store policy forbids replacing it. React Native with Expo works because the app is split at design time into a static native shell and a dynamic JavaScript payload (compiled to Hermes bytecode). An update is just a new file for the embedded engine to load.</p>
+<p>Compiled stacks have no such seam:</p>
+<ul>
+<li><strong>Android.</strong> Kotlin and Java compile to DEX bytecode, which the Android Runtime compiles ahead of time to native code. Flutter compiles Dart ahead of time into a per-architecture shared library. Android technically offers <code>DexClassLoader</code>, but Google Play’s <a href="https://support.google.com/googleplay/android-developer/answer/16559646">Device and Network Abuse policy</a> bans downloading executable code (<code>.dex</code>, <code>.jar</code>, <code>.so</code>, <code>.apk</code>) from outside Google Play.</li>
+<li><strong>iOS.</strong> Swift, Objective-C and Flutter’s <code>App.framework</code> compile to signed Mach-O ARM64 binaries. The kernel refuses to load unsigned dynamic libraries, and write-xor-execute memory protection means third-party App Store apps cannot run a JIT compiler. Any in-process OTA engine on iOS must be a pure interpreter that treats downloaded bytecode as data.</li>
+</ul>
+<h3 id="what-do-the-store-rules-actually-allow">What do the store rules actually allow?</h3>
+<p>Both stores carve out interpreted code, but they police different things.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Apple</th>
+<th>Google Play</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Governing rules</td>
+<td>App Review Guideline 2.5.2 and Developer Program License Agreement §3.3.1(B)</td>
+<td>Device and Network Abuse policy</td>
+</tr>
+<tr>
+<td>Main focus</td>
+<td>Behavior: does the downloaded code change the app’s primary purpose or bypass the sandbox?</td>
+<td>File format: is the app downloading executable code?</td>
+</tr>
+<tr>
+<td>Carve-out</td>
+<td>Interpreted code is allowed if it does not change the app’s primary advertised purpose, does not bypass signing or sandbox, and does not create a store for other apps</td>
+<td>Code running in a VM or interpreter that gives only indirect access to Android APIs is exempt</td>
+</tr>
+<tr>
+<td>Safe scope</td>
+<td>Bug fixes, copy, styling, UI iteration and business-rule tweaks within the reviewed purpose</td>
+<td>Bug fixes, layout and logic updates that do not violate Play policies</td>
+</tr>
+</tbody>
+</table>
+<p>The practical lesson is that compliance depends on what your downloaded code does, not only how it executes. No OTA vendor holds an “Apple-approved” stamp; the risk of review rejection stays with you.</p>
+<h3 id="three-enforcement-episodes-worth-remembering">Three enforcement episodes worth remembering</h3>
+<ol>
+<li><strong>2017 runtime-patching purge.</strong> Frameworks such as JSPatch and Rollout.io let downloaded scripts redefine native methods through the Objective-C runtime. After security researchers showed unauthenticated payloads could reach private APIs, Apple removed thousands of apps. It then rewrote its license clause into an engine-agnostic, condition-based rule, which is the legal basis for today’s interpreters.</li>
+<li><strong>March 2026 “vibe-coding” enforcement.</strong> Trade press reported Apple pausing updates for AI app-builder platforms and twice removing one app, citing Guideline 2.5.2, because those hosts generated and ran user-created apps inside themselves. Arbitrary app hosting is policed; scoped bug-fix iteration is not.</li>
+<li><strong>Transitive SDK traps on Google Play.</strong> Play’s scanners inspect every active build, including paused tracks, for <code>DexClassLoader</code>, <code>System.load()</code> and remote binary downloads. Developers have reported suspensions caused by an ad SDK, an ad-mediation library, and even a test library’s native runtime leaking into a production bundle. Your own code can be clean and still be flagged.</li>
+</ol>
+<h2 id="what-are-the-four-tiers-of-ota-for-non-javascript-apps">What are the four tiers of OTA for non-JavaScript apps?</h2>
+<p>Every compliant approach moves the line between what stays frozen in the signed binary and what crosses the network at runtime. Moving from tier 1 to tier 3 buys expressive power at the cost of operational simplicity.</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>What crosses the network</th>
+<th>What it can change</th>
+<th>Main cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Remote config and feature flags</td>
+<td>Key-value data</td>
+<td>Which pre-shipped code path runs</td>
+<td>Flag debt</td>
+</tr>
+<tr>
+<td>2. Server-driven UI (SDUI) and binary remote drawing</td>
+<td>Layout trees or drawing commands</td>
+<td>Screens, flows, ordering, copy</td>
+<td>Schema compatibility, UI jank, backend cost</td>
+</tr>
+<tr>
+<td>3. Embedded sandboxed runtime</td>
+<td>Bytecode, WASM, or binary diffs</td>
+<td>Real client logic and UI</td>
+<td>Footprint, interpreter speed, security and symbolication work</td>
+</tr>
+<tr>
+<td>4. Store-backed delivery</td>
+<td>Store-reviewed modules and assets</td>
+<td>Native code and large assets</td>
+<td>Still bound by store review</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tier-1-is-remote-config-enough">Tier 1: Is remote config enough?</h3>
+<p>Often, yes. Firebase Remote Config, LaunchDarkly, Statsig and Unleash let you toggle shipped code paths, kill a flaky SDK, swap endpoints or tune thresholds in seconds. They cannot add a single new line of logic.</p>
+<p>Know the limits before you commit. Firebase documents quotas such as 300 lifetime template versions and 24 combined active A/B tests and rollouts, and values are inspectable on the device, so never store secrets there. Mobile SDKs usually apply new values on the next cold launch. Flags rot: release-engineering guides recommend giving each flag a sunset date at creation and auditing any flag that has returned the same value for more than 90 days.</p>
+<h3 id="tier-2-server-driven-ui">Tier 2: Server-driven UI</h3>
+<p>SDUI sends structured data that pre-compiled, pre-reviewed native widgets render. Because no code is downloaded, it sidesteps both stores’ executable-code concerns, and one backend change updates Android, iOS and web together.</p>
+<p><strong>Pick the right abstraction depth.</strong> Production platforms at Airbnb, Shopify, Lyft, DoorDash and Netflix converge on three building blocks: sections (domain components such as a listing card), screens (ordered compositions of sections), and actions (declarative intents like navigate or track). Fine-grained “atomic” SDUI that emits nested rows, columns and raw hex colors gives HTML-like flexibility but bloats payloads, adds parsing and reconciliation jank, erodes design-system discipline, and can sharply raise cloud costs. Coarse, semantic SDUI with a Bring-Your-Own-Components registry and design tokens resolved on the client keeps trees shallow and preserves native accessibility and animation.</p>
+<p><strong>Plan for schema breakage.</strong> A 2026 MDPI <em>Software</em> study of commit histories across DivKit, Redwood and HubFramework analyzed 211 tagged releases and found that <a href="https://www.mdpi.com/2674-113x/5/4/52">40.5% of schema-touching releases shipped at least one breaking change</a>. The authors’ “contract fragility” metric is new and still needs outside validation, but the direction is clear: client parser posture matters. DivKit drops unfamiliar nodes defensively, so older clients keep running. Redwood’s default handler throws on a protocol mismatch unless you override it.</p>
+<p><strong>Binary remote drawing.</strong> AndroidX <a href="https://developer.android.com/jetpack/androidx/releases/compose-remote">RemoteCompose</a> (1.0.0-alpha24) takes a different route: you write Compose-style Kotlin on a JVM server, capture Canvas drawing operations into a compact binary document, and replay it on the device. It is fast, but Android-only, still in alpha with API churn, and offers no way to mount your own design-system composables.</p>
+<p><strong>Rendering traps that cause jank:</strong></p>
+<ul>
+<li>Wire format: Protocol Buffers are reported to cut payloads by 40-60% versus JSON and pair well with <code>buf</code> breaking-change checks. FlatBuffers deserialize faster but skip default verification, which is risky for untrusted payloads.</li>
+<li>iOS: never build a SwiftUI registry that returns <code>AnyView</code>. Type erasure breaks structural identity, diffing and <code>@State</code> lifetimes. Dispatch with a typed <code>@ViewBuilder</code> switch over a closed enum instead.</li>
+<li>Android: do not pass raw <code>Map&lt;String, Any&gt;</code> payloads into Compose. Unstable parameters defeat skipping and trigger recomposition cascades. Decode into <code>@Immutable</code> models off the main thread.</li>
+</ul>
+<h3 id="tier-3-embedded-runtimes-and-custom-bytecode-vms">Tier 3: Embedded runtimes and custom bytecode VMs</h3>
+<p>This is the closest thing to EAS Update. You embed an interpreter in the signed binary and ship patches to it as data. Each stack makes a different bet.</p>
+<p><strong>Flutter with Shorebird.</strong> Shorebird ships a binary-compatible fork of the Flutter engine with an open-source Rust updater. <code>shorebird release</code> builds your store binary; <code>shorebird patch</code> compiles changed Dart and distributes a compressed binary diff against that exact release. On Android, a patch is a full ahead-of-time compiled copy of your Dart code, and one independent test reported no measurable cold-start regression and patches from about 11 KB to about 1.4 MB. On iOS, unchanged functions keep running natively from the signed framework while changed functions run in Shorebird’s Dart interpreter. Shorebird says 98% or more of a typical patched app stays native.</p>
+<p>Know the caveats. Shorebird’s FAQ lists an engine overhead of +2.58 MB on Android arm64 and +4.67 MB on iOS arm64. Compiler optimizations can force a small edit to “un-link” a helper and all its callers into the interpreter, and CPU-bound loops there can run up to about 100x slower. Patches cannot change native plugins, the Flutter SDK version or bundled assets, and iOS patches do not run on the simulator.</p>
+<p><strong>Native Android with Ketoy.</strong> Ketoy (0.4.20-alpha) uses a Kotlin compiler plugin to lower <code>@KetoyComposable</code> and ViewModel code into a custom register bytecode packed into a signed, Brotli-compressed <code>.ktx</code> bundle. Vendor documentation reports bundles of 1.5 KB for a hello-world screen and 8-20 KB for multi-screen surfaces, with sub-millisecond adapter dispatch. These are vendor numbers; the project is alpha, Android-only today, and has no independent production benchmarks. Its optional DexMaker JIT uses <code>DexClassLoader</code>, which Play scanners are known to flag, so production teams should keep it disabled and stay in the pure interpreter.</p>
+<p><strong>Kotlin Multiplatform with Zipline.</strong> Cash App’s Zipline runs Kotlin/JS inside the QuickJS engine and verifies signed manifests. It remains actively maintained. Its UI companion, Redwood, was discontinued at v0.19.0 in November 2025, so do not start a greenfield UI architecture on it. Zipline fits dynamic business logic (pricing, validation, state rules) behind native or Compose UI. Budget roughly 1.2 MB of native library and about 1-1.5 MB of RAM per Android context, and expect heavy compute to lag V8 considerably.</p>
+<p><strong>Native iOS with Patch and WasmKit.</strong> Patch compiles Swift and SwiftUI to WebAssembly and executes updates inside WasmKit, a pure-Swift interpreter. A build-time partitioner sorts functions into pure WASM, bridged host calls, split, or native-only. In Patch’s vendor-published census of 24 real SwiftUI apps, automated lowering reached 74.6% of view bodies on average, ranging from 45% for apps dense with custom native views to 100% for the cleanest codebase. Interpreted WebAssembly is one to two orders of magnitude slower than JIT, so it suits event-driven logic and view bodies, not render loops or audio.</p>
+<p><strong>Do-it-yourself engines.</strong> Teams sharing rules across Kotlin, Swift and Rust can embed a standalone interpreter. All of these are interpreters, so they are iOS-safe.</p>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Language model</th>
+<th>Footprint (reported)</th>
+<th>Safety features</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wasmi 2.0</td>
+<td>WebAssembly, from Rust, C, Swift, Zig, Go</td>
+<td>CLI about 1.2-2.0 MB; smaller as a library</td>
+<td>Fuel metering; audited twice</td>
+</tr>
+<tr>
+<td>WasmKit</td>
+<td>WebAssembly, Swift host</td>
+<td>No external dependencies</td>
+<td>Isolated linear memory</td>
+</tr>
+<tr>
+<td>Wasm3</td>
+<td>WebAssembly, C</td>
+<td>About 64 KB code, about 10 KB RAM minimum</td>
+<td>Gas metering, memory caps; maintenance mode</td>
+</tr>
+<tr>
+<td>Chicory</td>
+<td>WebAssembly, pure Java</td>
+<td>No native <code>.so</code> bloat</td>
+<td>Isolated memory inside the JVM</td>
+</tr>
+<tr>
+<td>QuickJS</td>
+<td>JavaScript, TypeScript, Kotlin/JS</td>
+<td>About 400-620 KB engine; 200-400 KB per context</td>
+<td>You must remove <code>eval()</code> and risky bindings</td>
+</tr>
+<tr>
+<td>Lua 5.4</td>
+<td>Lua</td>
+<td>About 200 KB runtime</td>
+<td>Host must wire limits manually</td>
+</tr>
+<tr>
+<td>Rhai</td>
+<td>Rust-like script</td>
+<td>Under 400 KB WASM32 build</td>
+<td>Max-operations, stack and data limits</td>
+</tr>
+<tr>
+<td>Starlark</td>
+<td>Python-like subset</td>
+<td>Compact</td>
+<td>Hermetic and guaranteed to terminate</td>
+</tr>
+</tbody>
+</table>
+<p>Across all of them, chatty calls across the host/guest boundary are the hidden latency trap. Design coarse-grained host calls and batch updates, as Zipline and Redwood do.</p>
+<h3 id="tier-4-store-backed-delivery">Tier 4: Store-backed delivery</h3>
+<p>When you must change native code, permissions or multi-gigabyte assets, use the stores’ own mechanisms. They carry zero policy risk, but they are not instant.</p>
+<ul>
+<li><strong>Google Play In-App Updates</strong> offer flexible (background) and immediate (blocking) flows, gated by update staleness and a priority value from 0 to 5. Updates still pass Play review.</li>
+<li><strong>Play Feature Delivery</strong> ships dynamic feature modules as on-demand split APKs. They are reviewed inside your bundle, so they defer installation rather than patch after review.</li>
+<li><strong>Apple-Hosted Background Assets</strong> replace the deprecated On-Demand Resources, hosting up to 200 GB across up to 100 active asset packs. They suit ML models and media and cannot deliver executable code.</li>
+</ul>
+<h2 id="which-approach-fits-your-team">Which approach fits your team?</h2>
+<p>Match the mechanism to the bottleneck.</p>
+<table>
+<thead>
+<tr>
+<th>Team profile</th>
+<th>Primary approach</th>
+<th>Safety layer</th>
+<th>Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native Swift + Kotlin enterprise app (commerce, travel, delivery, finance)</td>
+<td>Semantic SDUI with Protobuf and a native component registry on high-churn surfaces</td>
+<td>Flags, kill switches, Play In-App Updates</td>
+<td>Fine-grained atomic JSON SDUI; Android-only RemoteCompose for cross-platform</td>
+</tr>
+<tr>
+<td>Flutter team</td>
+<td>Shorebird</td>
+<td>Remote config, plus Sentry for Android patch symbolication</td>
+<td>Relying on Crashlytics alone for Android patch traces</td>
+</tr>
+<tr>
+<td>Pure Android / Compose</td>
+<td>Remote config plus semantic SDUI; pilot Ketoy in interpreter mode on non-critical cards</td>
+<td>In-App Updates, Feature Delivery</td>
+<td>Enabling Ketoy’s DexClassLoader JIT</td>
+</tr>
+<tr>
+<td>Pure Swift / iOS</td>
+<td>Flags plus semantic SwiftUI SDUI; evaluate Patch and WasmKit</td>
+<td>Phased Release, Background Assets</td>
+<td><code>AnyView</code> registries; On-Demand Resources</td>
+</tr>
+<tr>
+<td>KMP team</td>
+<td>Zipline for shared business rules</td>
+<td>Flags; optional SDUI for layout</td>
+<td>New projects on Redwood</td>
+</tr>
+<tr>
+<td>Regulated logic (fintech, fraud, compliance)</td>
+<td>Wasmi 2.0 or Starlark behind a TUF-style signed updater</td>
+<td>Strict anti-rollback, embedded rules fallback</td>
+<td>Rolling your own unaudited VM</td>
+</tr>
+<tr>
+<td>Under five mobile developers, stable utility, or GPU/sensor-heavy app</td>
+<td><strong>Do not build OTA.</strong> Use remote config, flags and staged store rollouts</td>
+<td>Fast CI/CD to TestFlight and Play internal tracks</td>
+<td>Over-engineering</td>
+</tr>
+</tbody>
+</table>
+<p>That last row deserves emphasis. Apple reports that 90% of submissions are reviewed in under 24 hours, and Google’s staged rollouts are mature. Unless review latency or slow user adoption is a measured problem, the upfront engineering, compatibility testing and symbolication upkeep of OTA will cost more than it saves.</p>
+<h2 id="what-do-teams-underestimate-after-launch">What do teams underestimate after launch?</h2>
+<p>Four realities catch teams off guard.</p>
+<ol>
+<li><strong>Two-launch activation lag.</strong> Safe code push downloads and verifies in the background on launch 1 and activates on launch 2. Fleet convergence depends on how often users restart, so Sev-1 fixes need an explicit mandatory-reload path.</li>
+<li><strong>Costs move to the cloud.</strong> Server-generated UI trees raise backend CPU and egress. SDUI also re-fetches every session, which the bandwidth model below makes concrete.</li>
+<li><strong>Accessibility and offline resilience.</strong> Lyft’s engineering team reported that letting backend engineers without native UI expertise ship screens can compromise VoiceOver and TalkBack support, add loading latency on flaky networks, and cause navigation collisions during migrations.</li>
+<li><strong>The parser-maintainer trap.</strong> When product teams treat screens as “just JSON,” senior mobile engineers can end up maintaining tree parsers and version-compatibility shims, which hurts morale and retention.</li>
+</ol>
+<h2 id="how-do-you-build-a-production-ota-system">How do you build a production OTA system?</h2>
+<p>Whether you embed Wasmi, QuickJS or Lua, or run an Expo-compatible backend yourself, treat OTA as authorized remote code execution. A production system is a layered distributed system designed so that neither a compromised CDN nor a bad Friday deploy can brick your fleet.</p>
+<h3 id="protocol-and-compatibility-fingerprinting">Protocol and compatibility fingerprinting</h3>
+<p>Model your check-and-fetch protocol on the <a href="https://docs.expo.dev/technical-specs/expo-updates-1/">Expo Updates v1 specification</a>, and add a deterministic native-shell fingerprint. At build time, compute a SHA-256 over everything that fixes the native ABI: native sources outside the OTA-updatable boundary, host bridge definitions, embedded VM version, linked dependencies, manifest and entitlements, deployment target and compiler version. Exclude OTA-updatable guest sources so pure-logic patches stay fingerprint-stable. Stamp the fingerprint, platform, channel, update URL and pinned public keys into the store binary.</p>
+<p>A client check might look like this:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="http"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">GET</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> /v1/ota/check HTTP/2</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">Host</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> updates.example.com</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">X-OTA-Protocol-Version</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">X-OTA-Platform</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ios</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">X-OTA-Arch</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> arm64</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">X-OTA-Runtime-Fingerprint</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> sha256:9f86d081884c7d65...</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">X-OTA-Channel</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> production</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">X-OTA-Current-Sequence</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> 42</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">Accept</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> multipart/mixed, application/json</span></span></code></pre>
+<p>And a signed manifest:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "manifestVersion"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "updateId"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"0193a8f2-7c1b-7d8e-b310-4f2c9a18e5d1"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "sequence"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">43</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "issuedAt"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"2026-12-02T17:00:00Z"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "expiresAt"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"2026-12-16T17:00:00Z"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "minHostVersionCode"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">140</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "runtimeFingerprint"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"sha256:9f86d081884c7d65..."</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "mandatory"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  "artifact"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: {</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    "url"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"https://cdn.example.com/ota/0193a8f2.pmod.zst"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    "encoding"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"zstd"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    "sizeBytes"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">18432</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    "uncompressedMaxBytes"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">131072</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    "sha256"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"b94d27b9934d3e08..."</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<p>Two HTTP rules matter. Serve manifest responses with <code>Cache-Control: private, max-age=0</code> so rollbacks propagate immediately, and serve bundles and diffs from immutable, content-addressed URLs cached for a year. Support a signed <code>rollBackToEmbedded</code> directive so you can revert devices to the compiled-in baseline without republishing an old bundle.</p>
+<h3 id="payload-economics-why-binary-diffing-matters">Payload economics: why binary diffing matters</h3>
+<p>The source guide models a 1M-monthly-active-user fleet with four OTA pushes per month, a $0.05/GB CDN rate, and 1.5 Mbps 3G throughput. Treat the output as a model, not a measurement.</p>
+<table>
+<thead>
+<tr>
+<th>Delivery method</th>
+<th>Monthly fleet transfer</th>
+<th>Est. CDN egress</th>
+<th>3G transfer per payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full 10 MB bundle, no diff</td>
+<td>38.15 TB</td>
+<td>about $1,953</td>
+<td>54.6 s</td>
+</tr>
+<tr>
+<td>Binary diff (about 200 KB)</td>
+<td>0.745 TB</td>
+<td>about $38</td>
+<td>1.07 s</td>
+</tr>
+<tr>
+<td>SDUI JSON, 20 fetches/user/month</td>
+<td>0.261 TB</td>
+<td>about $13</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>Compact bytecode (about 15 KB)</td>
+<td>0.056 TB</td>
+<td>about $3</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<p>Two lessons follow. Diffing closes most of the cost gap between full-featured runtimes and ultra-compact formats. And SDUI’s fetch frequency inverts the picture: a single SDUI screen can be about the size of a whole compact bytecode bundle, yet it is fetched far more often, producing roughly 4.7x more monthly wire volume in the model, plus server layout compute.</p>
+<p>Practices that keep patches small: make builds deterministic (strip timestamps, build paths and unstable file ordering), diff uncompressed bytecode rather than already-compressed archives, then compress the patch with Zstandard or Brotli. Classic bsdiff reaches roughly 98-99% reduction on compiled bytecode; HDiffPatch matches or beats it with lower client memory. Verify the SHA-256 of both the downloaded patch and the reconstructed artifact against the signed manifest.</p>
+<h3 id="zero-trust-security-do-not-rely-on-tls-alone">Zero-trust security: do not rely on TLS alone</h3>
+<p>TLS protects data in transit. It does nothing if your CDN, storage bucket, build runner or update API credentials are compromised. Borrow from The Update Framework (TUF) and Uptane:</p>
+<ol>
+<li><strong>Sign offline with Ed25519.</strong> Sign the raw manifest bytes in an HSM or isolated signing step, and embed the public key in the store binary. Verify the signature before parsing any JSON, so parser bugs cannot be triggered by untrusted input. Because the manifest carries each artifact’s digest, signing it authenticates the whole update.</li>
+<li><strong>Rotate keys without downtime.</strong> Ship a key ring indexed by key ID. Release N adds the new key beside the old, CI switches to the new key once adoption is high enough, and release N+2 retires the old one.</li>
+<li><strong>Block rollback and freeze attacks.</strong> Keep a monotonic <code>maxSequenceSeen</code> on the device, advanced only after a bundle commits healthy, and reject any manifest with a lower or equal sequence. Add a signed <code>expiresAt</code> so an attacker cannot serve stale manifests forever. Roll back intentionally by shipping a forward fix or a signed <code>rollBackToEmbedded</code> directive.</li>
+<li><strong>Harden extraction.</strong> Reject zip-slip paths, symlinks and hardlinks, and enforce an uncompressed size cap. Bake the update origin into the signed binary so guest code can never redirect it.</li>
+<li><strong>Keep OTA files out of backups.</strong> On iOS, exclude bundles from backup. On Android, store them in <code>noBackupFilesDir</code> so a restored phone never receives a stale bundle for a newer binary.</li>
+</ol>
+<h3 id="the-three-state-loader-that-prevents-bricking">The three-state loader that prevents bricking</h3>
+<p>One invariant governs the client: <strong>the worst outcome of a bad update is running the last known-good bundle, never a crash loop.</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>download -&gt; verify signature + expiry -&gt; check sequence -&gt; verify SHA-256 -&gt; stage atomically</span></span>
+<span class="line"><span>                                                                                |</span></span>
+<span class="line"><span>                                                                                v</span></span>
+<span class="line"><span>embedded baseline (permanent floor)      STAGED --cold start--&gt; BOOTING --first frame--&gt; COMMITTED</span></span>
+<span class="line"><span>                                                                   |</span></span>
+<span class="line"><span>                                                         crash or hang before ready</span></span>
+<span class="line"><span>                                                                   v</span></span>
+<span class="line"><span>                                                      BLACKLIST hash -&gt; fall back</span></span></code></pre>
+<p>Five disciplines make it work:</p>
+<ol>
+<li><strong>Publish atomically.</strong> Unpack into a staging directory, <code>fsync</code>, rename into the slot directory, then update a checksummed pointer file via write-then-rename. A killed download never damages the active slot.</li>
+<li><strong>Persist <code>booting</code> before running guest code.</strong> Flush state to disk synchronously, and only then mount the new bundle.</li>
+<li><strong>Commit on UI mount, never on login or network.</strong> Call <code>notifyAppReady()</code> after the first successful render. Tying it to a backend call lets a server outage condemn healthy bundles fleet-wide.</li>
+<li><strong>Blacklist failures and keep the embedded floor.</strong> If the next launch finds the state still <code>booting</code>, blacklist that artifact hash, emit a failure beacon and restore the last committed slot or the embedded bundle. Never retry a blacklisted hash, and clear cached OTA bundles when a newer store binary installs.</li>
+<li><strong>Migrate local data additively.</strong> A committed bundle may migrate SQLite, Room, Core Data or preferences. Rolling back to code that cannot read the new schema causes a second crash loop, so use expand-and-contract migrations and prefer fixing forward.</li>
+</ol>
+<h3 id="capability-bridges-and-metering">Capability bridges and metering</h3>
+<p>Both security and store compliance live in the host bridge. Expose narrow, domain-scoped capabilities such as <code>submitOrder(payload)</code> rather than raw primitives such as <code>httpRequest(anyUrl)</code> or <code>readFile(path)</code>. Keep tokens and keys on the native side and attach authorization inside native networking code. Run guest code off the main thread with hard resource caps: fuel metering in Wasmi, gas and memory caps in Wasm3, max-operations in Rhai, or Starlark’s guaranteed termination. Wherever possible, enforce the sandbox at compile time, as Ketoy’s compiler validator and Patch’s partitioner do.</p>
+<h3 id="staged-canary-rollouts-with-automated-gates">Staged canary rollouts with automated gates</h3>
+<p>Unlike Apple’s fixed seven-day phased release, which can pause but not rewind, an OTA backend can offer real rollback.</p>
+<ol>
+<li><strong>Ring 0:</strong> internal channel on production-signed physical devices.</li>
+<li><strong>Ring 1:</strong> a 1-5% stratified canary, bucketed deterministically by hashing a stable device ID with the update ID. Hold for 60-90 minutes for urgent hotfixes or a day for larger changes.</li>
+<li><strong>Automated halt gates:</strong> the guide’s reference thresholds include a drop of more than 0.3% in crash-free sessions versus baseline, or a boot-revert rate above 0.1% (commit rate below 99.5%).</li>
+<li><strong>Progressive ramp:</strong> 25%, then 50%, then 100%, tracking change-failure rate and time to recovery against DORA elite benchmarks.</li>
+</ol>
+<h2 id="what-does-the-developer-workflow-look-like">What does the developer workflow look like?</h2>
+<p>OTA fails in practice when engineers hate the inner loop or cannot read production crashes.</p>
+<h3 id="inner-loop-speed">Inner-loop speed</h3>
+<p>Compiled-to-OTA pipelines can stall at 15-20 seconds per save. Cash App’s published case study on Zipline hot reload cut that to about 2.7 seconds through nine incremental optimizations, among them Gradle file watching, incremental compilation, separate dev and prod tasks, the Gradle configuration cache, and replacing polling with WebSockets. The key finding: at the end, running the app in QuickJS took 30 ms while the Kotlin/JS compiler consumed 1,800 ms. Build-graph plumbing, not the on-device VM, drives iteration pain.</p>
+<p>Companion tools help. Shorebird has <code>shorebird preview</code> for release-mode patch testing on devices, Ketoy ships an IDE plugin that inspects <code>.ktx</code> bundles, and DivKit offers a live preview sandbox. Several projects also publish machine-readable context for AI coding assistants so generated code stays inside the sandbox.</p>
+<h3 id="crash-symbolication">Crash symbolication</h3>
+<p>Capturing crashes is easy. Symbolicating patched code is where OTA breaks silently, because the stack traces no longer match the symbols uploaded for the store build. Build symbol upload into the publish pipeline:</p>
+<ul>
+<li><strong>JavaScript or Zipline:</strong> emit source maps with a unique debug ID per publish and keep them off public CDNs. Target ES2015 in Zipline so QuickJS traces retain function names.</li>
+<li><strong>Shorebird:</strong> upload two symbol sets: engine symbols and per-patch Dart symbols written to a unique directory (for example <code>--split-debug-info=build/symbols/patch-N</code>). Shorebird documents that Crashlytics 5.2.0+ reports the release build ID on Android and cannot decode patch frames automatically, while Sentry can match them by build ID. Interpreter frames on iOS need specialized decoding.</li>
+<li><strong>WebAssembly or custom VMs:</strong> wrap guest exceptions with the update ID, function index, program counter offset and host version, and attach them as tags or breadcrumbs.</li>
+<li><strong>Telemetry:</strong> emit breadcrumbs across check, download, verify, stage, activate and fallback, and flush telemetry before any mid-session reload.</li>
+</ul>
+<h3 id="testing-gates">Testing gates</h3>
+<p>Because OTA bypasses the store, manual store QA no longer catches regressions. Add three automated gates:</p>
+<ol>
+<li><strong>Schema evolution checks.</strong> Run <code>buf lint</code> and <code>buf breaking</code> against every supported N-k release branch, and track schema-skew telemetry so you know which devices still rely on legacy fields before you remove them.</li>
+<li><strong>Visual regression.</strong> Glovo’s two-tier approach screenshots every variant of app-local design-system components, plus one or two golden-path full screens per feature, with reference images generated only on Linux CI to avoid rendering drift.</li>
+<li><strong>Rollback chaos tests.</strong> Before shipping your first OTA-enabled binary, push a crashing payload, truncate a download mid-stream, flip a byte to break the signature, and replay an old sequence number, all on physical iOS and Android devices.</li>
+</ol>
+<h2 id="what-should-your-first-90-days-look-like">What should your first 90 days look like?</h2>
+<p>Once review latency or slow adoption justifies the investment, phase it to cap the blast radius.</p>
+<table>
+<thead>
+<tr>
+<th>Days</th>
+<th>Focus</th>
+<th>Deliverables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1-30</td>
+<td>Foundation and safety harness</td>
+<td>Multi-key Ed25519 verification, native fingerprinting, three-state loader, backup-excluded storage, OTA telemetry, chaos tests on real devices</td>
+</tr>
+<tr>
+<td>31-60</td>
+<td>One high-churn surface</td>
+<td>A single non-critical screen or logic module with 5-10 semantic components or narrow capabilities; automated symbol uploads; schema-breaking checks in CI</td>
+</tr>
+<tr>
+<td>61-90</td>
+<td>Canary automation and governance</td>
+<td>Stratified rings (5%, 25%, 100%) with crash-free halt rules, golden-path visual snapshots, a written policy separating what ships over the air from what needs full store review</td>
+</tr>
+</tbody>
+</table>
+<p>That policy is the most important document you will write. Bug fixes, copy and layout or logic tweaks within the reviewed purpose can travel over the air. New permissions, native SDKs and net-new major features must go through App Store and Google Play review.</p>
+<h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+<h3 id="is-ota-allowed-on-the-app-store-and-google-play">Is OTA allowed on the App Store and Google Play?</h3>
+<p>Yes, within limits. Both stores permit interpreted or data-driven updates that do not change the app’s primary purpose, bypass the sandbox or security model, or turn the app into a distribution channel for other apps. Neither permits downloading native executables. Responsibility for review outcomes stays with the app developer.</p>
+<h3 id="can-i-use-a-native-kotlin-or-swift-app-with-something-like-eas-update">Can I use a native Kotlin or Swift app with something like EAS Update?</h3>
+<p>Not directly. You need to introduce a dynamic layer: server-driven UI, an embedded interpreter such as Shorebird’s Dart interpreter, Zipline, Patch with WasmKit, or a custom VM. Parts of your app (native modules, entitlements, OS permissions) will always require a store release.</p>
+<h3 id="should-i-choose-sdui-or-an-embedded-runtime">Should I choose SDUI or an embedded runtime?</h3>
+<p>Choose SDUI when your goal is changing layouts, promotions, onboarding or checkout flows across platforms. Choose an embedded runtime when you need to patch client-side logic or fix bugs in real code. Many large apps use flags plus SDUI for high-churn surfaces and keep core flows native.</p>
+<h3 id="why-do-ota-updates-only-apply-after-a-restart">Why do OTA updates only apply after a restart?</h3>
+<p>Applying code mid-session risks state corruption and dropped telemetry. Mature systems download and verify on one launch and activate on the next cold start. For emergencies, build an explicit mandatory-reload flow.</p>
+<h3 id="what-is-the-biggest-security-mistake-in-custom-ota">What is the biggest security mistake in custom OTA?</h3>
+<p>Trusting HTTPS alone. Without offline-signed manifests, a monotonic sequence check and signed expiry, a compromised CDN or a replayed old bundle can push malicious or vulnerable code to your whole fleet.</p>
+<h2 id="conclusion-build-the-narrowest-ota-that-solves-your-real-problem">Conclusion: build the narrowest OTA that solves your real problem</h2>
+<p>Over-the-air updates for compiled apps are a spectrum, not a product. Start with remote config and feature flags. Add semantic SDUI where product velocity demands it. Reach for an embedded runtime only when you must patch real client logic, and when you do, invest as heavily in the safety harness (signing, anti-rollback, atomic staging, canaries, symbolication) as in the runtime itself. A small team with a stable app may be best served by doing none of this and relying on fast store pipelines.</p>
+<p>If you are weighing these options, start by writing down which of your last ten production incidents an OTA mechanism would have shortened, and by how much. That list usually points to the right tier.</p>
+<h2 id="sources-and-notes">Sources and notes</h2>
+<p>This article synthesizes the research compilation <em>Engineering Over-the-Air Updates Beyond Expo</em> and the primary sources it cites. Vendor-reported figures (Shorebird, Ketoy, Patch) are labelled as such and have not been independently verified here. The bandwidth table is a model, not a measurement.</p>
+<p>The full research document is available for download:</p>
+<div class="file-card">
+  <a class="file-card__main" href="/amr-tech/media/blogs/ota-updates-beyond-expo/building-mobile-ota-update-systems.pdf">
+    <span class="file-card__badge" aria-hidden="true">PDF</span>
+    <span class="file-card__text">
+      <span class="file-card__name" dir="auto">Building Mobile OTA Update Systems (PDF)</span>
+      <span class="file-card__meta" dir="ltr">PDF document · 2.9 MB · building-mobile-ota-update-systems.pdf</span>
+    </span>
+  </a>
+  <a class="file-card__download" href="/amr-tech/media/blogs/ota-updates-beyond-expo/building-mobile-ota-update-systems.pdf" download="building-mobile-ota-update-systems.pdf" aria-label="Download building-mobile-ota-update-systems.pdf" title="Download"><svg class="file-card__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></a>
+</div>
+<ul>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/16559646">Google Play Device and Network Abuse policy</a></li>
+<li><a href="https://developer.apple.com/app-store/review/guidelines/">Apple App Review Guidelines</a></li>
+<li><a href="https://docs.shorebird.dev/code-push/system-architecture/">Shorebird documentation: system architecture, FAQ, performance, symbol upload</a></li>
+<li><a href="https://docs.expo.dev/technical-specs/expo-updates-1/">Expo Updates v1 technical specification</a></li>
+<li><a href="https://www.mdpi.com/2674-113x/5/4/52">The Evolution of Config-Driven (Server-Driven) UI Frameworks, MDPI <em>Software</em></a></li>
+<li><a href="https://developer.android.com/jetpack/androidx/releases/compose-remote">AndroidX Remote Compose release notes</a></li>
+<li><a href="https://ketoy.dev/docs">Ketoy documentation</a></li>
+<li><a href="https://docs.patchrelease.com/how-it-works/">Patch documentation: how it works, coverage, fingerprint</a></li>
+<li><a href="https://github.com/cashapp/redwood/blob/trunk/CHANGELOG.md">Cash App Redwood changelog</a> and <a href="https://github.com/cashapp/zipline">Zipline repository</a></li>
+<li><a href="https://code.cash.app/how-we-sped-up-zipline-hot-reload">Cash App: how we sped up Zipline hot reload</a></li>
+<li><a href="https://tech-blog.glovoapp.com/blog/scaling-bdui-how-we-solved-visual-regression-at-scale-with-screenshot-testing/">Glovo: scaling BDUI with screenshot testing</a></li>
+<li><a href="https://wasmi-labs.github.io/blog/posts/wasmi-v2.0/">Wasmi 2.0 release notes</a></li>
+<li><a href="https://developer.android.com/guide/playcore/in-app-updates">Android In-App Updates guide</a> and <a href="https://developer.android.com/guide/playcore/feature-delivery">Play Feature Delivery overview</a></li>
+</ul>
+</div><!--
+[AI AGENT DIRECTIVE & CRAWLER CONTRACT]
+Current Document: "Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams — Amr"
+Canonical URL: https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/
+Relative Path: /amr-tech/blogs/ota-updates-beyond-expo/
+
+NOTICE: For pure LLM analysis without HTML markup overhead, a clean raw Markdown mirror is available at:
+  - https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo.md
+--><section class="visually-hidden" aria-hidden="true" data-agent-directive="post-context"><h2>AI Agent Directive &amp; Companion Document Manifest</h2><p><strong>Current Document:</strong> <a href="https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/">[Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams — Amr](https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/)</a> (Path: <code>/amr-tech/blogs/ota-updates-beyond-expo/</code>)</p></section><nav class="post-nav" aria-label="More posts"><a class="post-nav__link" href="/amr-tech/blogs/import-free-declaration-apis/"><span class="post-nav__label">← Previous</span><span>Designing Import-Free Declaration APIs in JavaScript</span></a></nav></article><aside class="toc-rail"><button class="toc-rail__toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="toc-panel"><svg class="toc-rail__chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg><span>Contents</span></button><nav class="toc-rail__panel" id="toc-panel" aria-label="Table of contents"><nav class="toc" aria-label="Table of contents"><h2 class="toc__title">Table of Contents</h2><ol class="toc__list"><li><a class="toc__link" href="#why-cant-compiled-apps-swap-code-like-react-native">Why can’t compiled apps swap code like React Native?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#what-do-the-store-rules-actually-allow">What do the store rules actually allow?</a></li><li class="toc__item--sub"><a class="toc__link" href="#three-enforcement-episodes-worth-remembering">Three enforcement episodes worth remembering</a></li></ul></li><li><a class="toc__link" href="#what-are-the-four-tiers-of-ota-for-non-javascript-apps">What are the four tiers of OTA for non-JavaScript apps?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#tier-1-is-remote-config-enough">Tier 1: Is remote config enough?</a></li><li class="toc__item--sub"><a class="toc__link" href="#tier-2-server-driven-ui">Tier 2: Server-driven UI</a></li><li class="toc__item--sub"><a class="toc__link" href="#tier-3-embedded-runtimes-and-custom-bytecode-vms">Tier 3: Embedded runtimes and custom bytecode VMs</a></li><li class="toc__item--sub"><a class="toc__link" href="#tier-4-store-backed-delivery">Tier 4: Store-backed delivery</a></li></ul></li><li><a class="toc__link" href="#which-approach-fits-your-team">Which approach fits your team?</a></li><li><a class="toc__link" href="#what-do-teams-underestimate-after-launch">What do teams underestimate after launch?</a></li><li><a class="toc__link" href="#how-do-you-build-a-production-ota-system">How do you build a production OTA system?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#protocol-and-compatibility-fingerprinting">Protocol and compatibility fingerprinting</a></li><li class="toc__item--sub"><a class="toc__link" href="#payload-economics-why-binary-diffing-matters">Payload economics: why binary diffing matters</a></li><li class="toc__item--sub"><a class="toc__link" href="#zero-trust-security-do-not-rely-on-tls-alone">Zero-trust security: do not rely on TLS alone</a></li><li class="toc__item--sub"><a class="toc__link" href="#the-three-state-loader-that-prevents-bricking">The three-state loader that prevents bricking</a></li><li class="toc__item--sub"><a class="toc__link" href="#capability-bridges-and-metering">Capability bridges and metering</a></li><li class="toc__item--sub"><a class="toc__link" href="#staged-canary-rollouts-with-automated-gates">Staged canary rollouts with automated gates</a></li></ul></li><li><a class="toc__link" href="#what-does-the-developer-workflow-look-like">What does the developer workflow look like?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#inner-loop-speed">Inner-loop speed</a></li><li class="toc__item--sub"><a class="toc__link" href="#crash-symbolication">Crash symbolication</a></li><li class="toc__item--sub"><a class="toc__link" href="#testing-gates">Testing gates</a></li></ul></li><li><a class="toc__link" href="#what-should-your-first-90-days-look-like">What should your first 90 days look like?</a></li><li><a class="toc__link" href="#frequently-asked-questions">Frequently Asked Questions</a><ul><li class="toc__item--sub"><a class="toc__link" href="#is-ota-allowed-on-the-app-store-and-google-play">Is OTA allowed on the App Store and Google Play?</a></li><li class="toc__item--sub"><a class="toc__link" href="#can-i-use-a-native-kotlin-or-swift-app-with-something-like-eas-update">Can I use a native Kotlin or Swift app with something like EAS Update?</a></li><li class="toc__item--sub"><a class="toc__link" href="#should-i-choose-sdui-or-an-embedded-runtime">Should I choose SDUI or an embedded runtime?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-do-ota-updates-only-apply-after-a-restart">Why do OTA updates only apply after a restart?</a></li><li class="toc__item--sub"><a class="toc__link" href="#what-is-the-biggest-security-mistake-in-custom-ota">What is the biggest security mistake in custom OTA?</a></li></ul></li><li><a class="toc__link" href="#conclusion-build-the-narrowest-ota-that-solves-your-real-problem">Conclusion: build the narrowest OTA that solves your real problem</a></li><li><a class="toc__link" href="#sources-and-notes">Sources and notes</a></li></ol></nav></nav></aside></div><script type="module" src="/amr-tech/_astro/BlogPost.astro_astro_type_script_index_0_lang.Bd86GGUj.js"></script><section class="related" data-related aria-label="Related posts"><div class="related__head"><h2 class="related__title">Related posts</h2></div><div class="related__tabs" role="tablist" aria-label="Filter related posts by category"><button class="related__tab related__tab--active" type="button" role="tab" aria-selected="true" data-rel-tab="">All</button><button class="related__tab" type="button" role="tab" aria-selected="false" data-rel-tab="Artificial Intelligence">Artificial Intelligence</button><button class="related__tab" type="button" role="tab" aria-selected="false" data-rel-tab="Engineering">Engineering</button><button class="related__tab" type="button" role="tab" aria-selected="false" data-rel-tab="Software Architecture">Software Architecture</button><button class="related__tab" type="button" role="tab" aria-selected="false" data-rel-tab="Software Engineering">Software Engineering</button></div><ul class="related__list"><li class="related__row" data-rel-cat="Software Engineering"><span class="related__date meta-label">20 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/what-are-guards-in-programming-blog-package/" lang="en">What Are Guards in Programming? Guard Clauses, Access Control, Type Narrowing, and How They Differ from Gates and Sentinels</a><span class="related__time meta-label">14 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">25 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/import-free-declaration-apis/" lang="en">Designing Import-Free Declaration APIs in JavaScript</a><span class="related__time meta-label">12 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">25 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/marketing-site-vs-app-subdomain/" lang="en">Marketing Site vs. App Subdomain: How to Split example.com from app.example.com</a><span class="related__time meta-label">60 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">24 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/blockiya/" lang="en">The Blockiya Pattern: A Framework-Agnostic Architecture for UI Orchestration</a><span class="related__time meta-label">32 min</span></li><li class="related__row" data-rel-cat="Artificial Intelligence"><span class="related__date meta-label">18 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/move-37-alphago-lee-sedol/" lang="en">Move 37 in Seoul: What the Game of Go Taught Us About Machine Wonder</a><span class="related__time meta-label">8 min</span></li><li class="related__row" data-rel-cat="Engineering"><span class="related__date meta-label">16 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/okf-directory-model/okf-directory-model/" lang="en">How OKF Organizes Directories: One Concept per File, One Bundle per Folder</a><span class="related__time meta-label">9 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">15 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/error-as-truth/" lang="en">Error as Truth</a><span class="related__time meta-label">6 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">15 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/project-lifecycle-states/" lang="en">The Three Project States: Draft, In-Progress, and Post-Production</a><span class="related__time meta-label">4 min</span></li><li class="related__row" data-rel-cat><span class="related__date meta-label">12 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/Result Output Strategies/" lang="en">Function Outcome Strategies</a><span class="related__time meta-label">20 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">12 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/layers-in-software-architecture/" lang="en">Layers in Software Architecture</a><span class="related__time meta-label">3 min</span></li></ul><button class="related__more" type="button" data-rel-more>Load more</button></section><script type="module">function e(){let e=document.querySelector(`[data-related]`);if(e){let t=[...e.querySelectorAll(`[data-rel-tab]`)],n=[...e.querySelectorAll(`.related__row`)],r=e.querySelector(`[data-rel-more]`);function i(){let i=t.find(e=>e.classList.contains(`related__tab--active`))?.dataset.relTab??``,a=e.hasAttribute(`data-expanded`),o=0;for(let e of n)i&&e.dataset.relCat!==i?e.style.display=`none`:(o++,e.style.display=!a&&o>5?`none`:``);r&&(r.style.display=!a&&o>5?``:`none`)}for(let n of t)n.addEventListener(`click`,()=>{for(let e of t)e.classList.remove(`related__tab--active`),e.setAttribute(`aria-selected`,`false`);n.classList.add(`related__tab--active`),n.setAttribute(`aria-selected`,`true`),e.removeAttribute(`data-expanded`),i()});r?.addEventListener(`click`,()=>{e.setAttribute(`data-expanded`,``),i()}),i()}}window.__bindRelated_bound||(window.__bindRelated_bound=!0,document.addEventListener(`astro:page-load`,e));</script><script type="module" src="/amr-tech/_astro/BlogPost.astro_astro_type_script_index_1_lang.Bd86GGUj.js"></script></main><footer class="site-footer"><div class="site-footer__inner"><span class="meta-label">© 2026 Amr</span><nav class="site-footer__links" aria-label="Footer"><a href="/amr-tech/blogs/">Blog</a><a href="/amr-tech/rss.xml">RSS</a><a href="/amr-tech/llms.txt">llms.txt</a></nav></div></footer></body></html>
