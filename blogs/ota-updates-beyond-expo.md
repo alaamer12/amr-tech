@@ -5,6 +5,7 @@ date: 2026-12-02
 category: "Software Engineering"
 tags: ["OTA updates", "mobile architecture", "server-driven UI", "Shorebird", "Kotlin Multiplatform", "SwiftUI", "code push"]
 lang: en
+thumbnail: ../../assets/blogs/ota-updates-beyond-expo/cover.jpg
 ---
 
 # Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams

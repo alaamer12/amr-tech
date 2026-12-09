@@ -9,6 +9,14 @@
 
 ## Posts & Document Collections
 
+- [Failure Engineering Awareness (FEA)](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/): v1, 2026-12-09, Software Architecture
+  - [The Error Foundation: Errors Are Not Failures](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/error-foundation/)
+  - [Pillar One: Failure Identification and Classification](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/identification/)
+  - [Pillar Two: Failure Context and Assessment](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/assessment/)
+  - [Thresholds and System State: When Errors Become Failures](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/thresholds-state/)
+  - [Pillar Three: Failure Response, Policy, and Recovery](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/response-recovery/)
+  - [Worked Example: A Fifty-Source Scraping System](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/worked-examples/)
+  - [Adoption: Observability, Architecture, Principles, and Roadmap](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/adoption/)
 - [Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams](https://alaamer12.github.io/amr-tech/blogs/ota-updates-beyond-expo/): v1, 2026-12-02, Software Engineering
 - [Designing Import-Free Declaration APIs in JavaScript](https://alaamer12.github.io/amr-tech/blogs/import-free-declaration-apis/): v1, 2026-11-25, Software Architecture
 - [Marketing Site vs. App Subdomain: How to Split example.com from app.example.com](https://alaamer12.github.io/amr-tech/blogs/marketing-site-vs-app-subdomain/): v1, 2026-11-25, Software Architecture
