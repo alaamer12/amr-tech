@@ -31,6 +31,22 @@
     "srcFile": "src/content/blogs/error-as-truth/index.md",
     "diagramIndex": 1
   },
+  "diagram-2f8ab6e1aa09ac82": {
+    "hash": "2f8ab6e1aa09ac82",
+    "type": "flowchart",
+    "width": 763,
+    "height": 163,
+    "srcFile": "src/content/blogs/failure-engineering-awareness/assessment.md",
+    "diagramIndex": 1
+  },
+  "diagram-06d2d63cdef7098d": {
+    "hash": "06d2d63cdef7098d",
+    "type": "flowchart",
+    "width": 207,
+    "height": 370,
+    "srcFile": "src/content/blogs/failure-engineering-awareness/assessment.md",
+    "diagramIndex": 2
+  },
   "diagram-3c6a24d8b3649e48": {
     "hash": "3c6a24d8b3649e48",
     "type": "flowchart",

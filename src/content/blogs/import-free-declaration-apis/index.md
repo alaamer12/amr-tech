@@ -4,7 +4,7 @@ description: "An architectural guide to building import-free declaration APIs in
 date: 2026-11-25
 category: "Software Architecture"
 tags: ["javascript", "typescript", "api-design", "compiler-macros", "ast", "vite", "vue"]
-thumbnail: ./_assets/cover.png
+thumbnail: ./_assets/cover.jpg
 lang: en
 ---
 
