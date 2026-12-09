@@ -63,23 +63,20 @@ class InvalidSourceResponseError(ScrapingError):
 
 This does not automatically identify every failure — but it gives the FEA layer meaningful signals to reason with.
 
-### Six levels of error-management maturity
+### How error-management maturity shapes failure handling
 
-The following progression describes how the quality of a system's error foundation typically deepens. It is a proposed maturity model, not a universal industry standard.
+The quality of a failure-handling system is directly bounded by the quality of the error-handling system beneath it: **the more professional and disciplined your error-handling foundation is, the better your failure-handling and assessment system will be.**
 
-**Level 1 — Basic error handling.** `try`/`except` or equivalent, errors printed or logged, generic exceptions, handling that is local and inconsistent.
+Rather than a rigid, fixed checklist of numbered levels, error-management maturity is an open spectrum of capabilities that teams deepen as a system grows. Early or simple systems may rely on minimal local handling, while mature, high-reliability systems continuously layer richer structure, context, and policy on top:
 
-**Level 2 — Centralized error handling.** Common handling and reporting paths, consistent logging and response formatting, shared error utilities. Centralization must not flatten meaning: the original type, cause, and context have to survive.
+- **Ad-hoc local handling** — `try`/`except` or equivalent, errors printed or logged locally, generic exceptions, and inconsistent recovery. Failure assessment at this stage can mostly detect only total crashes or missing outputs.
+- **Centralized error routing** — Common handling and reporting paths, consistent logging and response formatting, and shared error utilities. Centralization must not flatten meaning: the original type, cause, and context have to survive.
+- **Structured error types** — Custom exception classes or typed error results, stable error codes, clear category distinctions, preserved causal chains, and consistent metadata (such as `DatabaseTimeoutError`, `InvalidCredentialsError`, or `SourceRateLimitedError`).
+- **Context-rich error modeling** — Errors carry operation name, component or service, source identifier, correlation or trace ID, resource identifier, attempt number, timestamp, original cause, and retryability hints where known. Sensitive information — credentials, personal data, secrets — must never appear in error messages or logs.
+- **Consistent error policy & ownership** — Clear ownership of error handling, defined propagation rules, consistent mapping to API or user-facing responses, explicit retry and recovery policies, a clear boundary between errors handled locally and errors propagated upward, and no accidental swallowing of important failures.
+- **Assessment-ready error signals** — Errors are structured and measurable; events aggregate by type, source, operation, component, and time window; expected outcomes are distinguished from unexpected ones; error data feeds monitoring, alerting, and FEA assessment directly.
 
-**Level 3 — Structured error types.** Custom exception classes or typed error results, stable error codes, clear category distinctions, preserved causal chains, consistent metadata. `DatabaseTimeoutError`, `InvalidCredentialsError`, `SourceRateLimitedError`.
-
-**Level 4 — Context-rich error modeling.** Errors carry operation name, component or service, source identifier, correlation or trace ID, resource identifier, attempt number, timestamp, original cause, and retryability hints where known. Sensitive information — credentials, personal data, secrets — must never appear in error messages or logs.
-
-**Level 5 — Error policy and handling consistency.** Clear ownership of error handling, defined propagation rules, consistent mapping to API or user-facing responses, explicit retry and recovery policies, a clear line between errors handled locally and errors propagated upward, and no accidental swallowing of important failures.
-
-**Level 6 — Error signals ready for system assessment.** Errors are structured and measurable; events aggregate by type, source, operation, component, and time window; expected failures are distinguished from unexpected ones; error data feeds monitoring, alerting, and FEA assessment.
-
-A mature foundation does not mean a unique exception class for every line of code. It means providing enough meaningful distinctions to support safe decisions without building an unmaintainable taxonomy.
+This progression is intentionally open-ended—not a closed standard or mandatory ladder. Teams can adopt, combine, or extend these practices based on their operational risk. A mature foundation does not mean a unique exception class for every line of code; it means providing enough meaningful distinctions to support safe decisions without building an unmaintainable taxonomy.
 
 ### Exceptions are not the only error signal
 
