@@ -41,7 +41,7 @@ These pillars sit on a foundation of measurable failure criteria, time-aware thr
 
 ## Reading order
 
-1. **[`error-foundation.md`](./error-foundation.md)** — the error-versus-failure distinction and the six-level error-management maturity model the whole approach depends on.
+1. **[`error-foundation.md`](./error-foundation.md)** — the error-versus-failure distinction and the open-ended error-management maturity spectrum the whole approach depends on.
 2. **[`identification.md`](./identification.md)** — Pillar One: the five classification dimensions (scope, origin, intent, behavior, severity).
 3. **[`assessment.md`](./assessment.md)** — Pillar Two: failure location, correlation, distribution, impact, propagation, and system-specific failure criteria.
 4. **[`thresholds-state.md`](./thresholds-state.md)** — time-based, volume-based, and consecutive-failure thresholds, plus the five-state system health model.

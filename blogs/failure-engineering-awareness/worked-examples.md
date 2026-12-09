@@ -7,7 +7,7 @@ This example walks one scenario through all three pillars: a scraper collecting 
 
 ### Step 1 — The raw signal
 
-Forty-nine sources work normally. Source X returns responses, but extraction fails repeatedly. Without structure, this looks like noise in the logs. With a Level 4–6 error foundation, each failure arrives as a structured event carrying an error code, source identifier, operation stage, timestamp, attempt number, correlation identifier, and original cause.
+Forty-nine sources work normally. Source X returns responses, but extraction fails repeatedly. Without structure, this looks like noise in the logs. With a mature, context-rich error foundation, each failure arrives as a structured event carrying an error code, source identifier, operation stage, timestamp, attempt number, correlation identifier, and original cause.
 
 ### Step 2 — Identification
 
