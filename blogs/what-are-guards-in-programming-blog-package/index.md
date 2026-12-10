@@ -4,7 +4,7 @@ description: "A comprehensive, evidence-backed guide to programming guards—cov
 date: 2026-11-20
 category: "Software Engineering"
 tags: ["software-engineering", "programming-guards", "guard-clauses", "clean-code", "access-control", "typescript", "python"]
-thumbnail: ./_assets/hero.png
+thumbnail: ./_assets/cover.jpg
 lang: en
 ---
 

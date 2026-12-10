@@ -9,6 +9,7 @@
 
 ## Posts & Document Collections
 
+- [The Hidden Cost of Over-Modularization: When Better Architecture Makes Development Slower](https://alaamer12.github.io/amr-tech/blogs/hidden-cost-of-over-modularization/): v1, 2026-12-10, Software Engineering
 - [Failure Engineering Awareness (FEA)](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/): v1, 2026-12-09, Software Architecture
   - [The Error Foundation: Errors Are Not Failures](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/error-foundation/)
   - [Pillar One: Failure Identification and Classification](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/identification/)
