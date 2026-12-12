@@ -9,6 +9,7 @@
 
 ## Posts & Document Collections
 
+- [Beyond the Page Builder: The Complete Architectural Guide to Custom Code, GSAP, and Headless Shopify](https://alaamer12.github.io/amr-tech/blogs/beyond-the-page-builder/): v1, 2026-12-12, Software Architecture
 - [The Hidden Cost of Over-Modularization: When Better Architecture Makes Development Slower](https://alaamer12.github.io/amr-tech/blogs/hidden-cost-of-over-modularization/): v1, 2026-12-10, Software Engineering
 - [Failure Engineering Awareness (FEA)](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/): v1, 2026-12-09, Software Architecture
   - [The Error Foundation: Errors Are Not Failures](https://alaamer12.github.io/amr-tech/blogs/failure-engineering-awareness/error-foundation/)
