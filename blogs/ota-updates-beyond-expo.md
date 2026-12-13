@@ -1,11 +1,11 @@
----
+﻿---
 title: "Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams"
 description: "How to ship OTA updates for Kotlin, Swift, Flutter and KMP apps without breaking App Store or Google Play rules: the four architectural tiers, tool comparison, and a crash-proof implementation blueprint."
 date: 2026-12-02
 category: "Software Engineering"
 tags: ["OTA updates", "mobile architecture", "server-driven UI", "Shorebird", "Kotlin Multiplatform", "SwiftUI", "code push"]
 lang: en
-thumbnail: ../../assets/blogs/ota-updates-beyond-expo/cover.jpg
+thumbnail: ../../../assets/blogs/ota-updates-beyond-expo/cover.jpg
 ---
 
 # Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams
@@ -340,3 +340,4 @@ The full research document is available for download:
 - [Glovo: scaling BDUI with screenshot testing](https://tech-blog.glovoapp.com/blog/scaling-bdui-how-we-solved-visual-regression-at-scale-with-screenshot-testing/)
 - [Wasmi 2.0 release notes](https://wasmi-labs.github.io/blog/posts/wasmi-v2.0/)
 - [Android In-App Updates guide](https://developer.android.com/guide/playcore/in-app-updates) and [Play Feature Delivery overview](https://developer.android.com/guide/playcore/feature-delivery)
+
