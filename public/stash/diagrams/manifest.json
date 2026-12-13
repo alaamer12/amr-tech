@@ -190,5 +190,21 @@
     "height": 784,
     "srcFile": "src/content/blogs/marketing-site-vs-app-subdomain/v1.md",
     "diagramIndex": 16
+  },
+  "diagram-d8e2c4176e1db4c7": {
+    "hash": "d8e2c4176e1db4c7",
+    "type": "flowchart",
+    "width": 431,
+    "height": 819,
+    "srcFile": "src/content/blogs/ota-updates-beyond-expo/v2/index.md",
+    "diagramIndex": 1
+  },
+  "diagram-8cb631e79e94f015": {
+    "hash": "8cb631e79e94f015",
+    "type": "flowchart",
+    "width": 665,
+    "height": 541,
+    "srcFile": "src/content/blogs/ota-updates-beyond-expo/v2/webview-illusion-and-logic-vs-ui.md",
+    "diagramIndex": 1
   }
 }

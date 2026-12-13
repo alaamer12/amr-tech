@@ -1,11 +1,11 @@
 ---
 title: "Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams"
 description: "How to ship OTA updates for Kotlin, Swift, Flutter and KMP apps without breaking App Store or Google Play rules: the four architectural tiers, tool comparison, and a crash-proof implementation blueprint."
-date: 2026-12-02
+date: 2026-12-13
 category: "Software Engineering"
 tags: ["OTA updates", "mobile architecture", "server-driven UI", "Shorebird", "Kotlin Multiplatform", "SwiftUI", "code push"]
 lang: en
-thumbnail: ../../assets/blogs/ota-updates-beyond-expo/cover.jpg
+thumbnail: ../../../../assets/blogs/ota-updates-beyond-expo/cover.jpg
 ---
 
 # Over-the-Air Updates Beyond Expo: A 2026 Guide for Native, Flutter and KMP Teams
@@ -16,8 +16,11 @@ If your app is written in Kotlin with Jetpack Compose, Swift with SwiftUI, Flutt
 
 This guide maps that spectrum, compares the main tools, and lays out an implementation blueprint you can build on. It is written for mobile architects and engineering leads deciding whether OTA is worth the investment, and how to do it safely if so.
 
+> **Companion Follow-Up (v2):** Building with **Ionic/Capacitor**, **.NET MAUI (Blazor Hybrid)**, or **Dioxus (Rust)**—or wondering why embedding an interpreter does not give you UI code push? Read the follow-up chapter: [The WebView Illusion and the Logic-vs-UI Trap](./webview-illusion-and-logic-vs-ui.md).
+
 > **Key Takeaways**
 > - Compiled apps cannot hot-swap binaries. Every compliant OTA approach falls into one of four tiers: remote config, server-driven UI (SDUI), an embedded sandboxed runtime, or store-backed delivery.
+> - **Logic OTA is not UI OTA:** standalone embedded interpreters (`Wasmi`, `QuickJS`, `Rhai`, `Lua`) patch business logic, not native screens—unless paired with SDUI or a specialized engine fork like Shorebird.
 > - Choose the narrowest mechanism that solves your real bottleneck. For most small or stable teams, remote config, feature flags and staged store rollouts are enough.
 > - If you build your own runtime, treat OTA as authorized remote code execution: signed manifests, anti-rollback counters, an atomic three-state loader, and staged canary rollouts are non-negotiable.
 > - Operational costs hide in places teams forget: schema compatibility across old app versions, crash symbolication for patched code, and the fact that updates only activate on the next cold start.
@@ -36,13 +39,13 @@ Compiled stacks have no such seam:
 Both stores carve out interpreted code, but they police different things.
 
 | Dimension | Apple | Google Play |
-|---|---|---|
-| Governing rules | App Review Guideline 2.5.2 and Developer Program License Agreement §3.3.1(B) | Device and Network Abuse policy |
-| Main focus | Behavior: does the downloaded code change the app's primary purpose or bypass the sandbox? | File format: is the app downloading executable code? |
-| Carve-out | Interpreted code is allowed if it does not change the app's primary advertised purpose, does not bypass signing or sandbox, and does not create a store for other apps | Code running in a VM or interpreter that gives only indirect access to Android APIs is exempt |
-| Safe scope | Bug fixes, copy, styling, UI iteration and business-rule tweaks within the reviewed purpose | Bug fixes, layout and logic updates that do not violate Play policies |
+| :--- | :--- | :--- |
+| **Governing rules** | App Review Guideline 2.5.2 and Developer Program License Agreement §3.3.1(B) | Device and Network Abuse policy |
+| **Main focus** | Behavior: does the downloaded code change the app's primary purpose or bypass the sandbox? | File format: is the app downloading executable code? |
+| **Carve-out** | Interpreted code is allowed if it does not change the app's primary advertised purpose, does not bypass signing or sandbox, and does not create a store for other apps | Code running in a VM or interpreter that gives only indirect access to Android APIs is exempt |
+| **Safe scope** | Bug fixes, copy, styling, UI iteration and business-rule tweaks within the reviewed purpose | Bug fixes, layout and logic updates that do not violate Play policies |
 
-The practical lesson is that compliance depends on what your downloaded code does, not only how it executes. No OTA vendor holds an "Apple-approved" stamp; the risk of review rejection stays with you.
+The practical lesson is that compliance depends on **where your code executes** and **what it does**, not merely on whether a WebView draws pixels on screen (see [The WebView Illusion and the Logic-vs-UI Trap](./webview-illusion-and-logic-vs-ui.md)). No OTA vendor holds an "Apple-approved" stamp; the risk of review rejection stays with you.
 
 ### Three enforcement episodes worth remembering
 
@@ -55,11 +58,11 @@ The practical lesson is that compliance depends on what your downloaded code doe
 Every compliant approach moves the line between what stays frozen in the signed binary and what crosses the network at runtime. Moving from tier 1 to tier 3 buys expressive power at the cost of operational simplicity.
 
 | Tier | What crosses the network | What it can change | Main cost |
-|---|---|---|---|
-| 1. Remote config and feature flags | Key-value data | Which pre-shipped code path runs | Flag debt |
-| 2. Server-driven UI (SDUI) and binary remote drawing | Layout trees or drawing commands | Screens, flows, ordering, copy | Schema compatibility, UI jank, backend cost |
-| 3. Embedded sandboxed runtime | Bytecode, WASM, or binary diffs | Real client logic and UI | Footprint, interpreter speed, security and symbolication work |
-| 4. Store-backed delivery | Store-reviewed modules and assets | Native code and large assets | Still bound by store review |
+| :--- | :--- | :--- | :--- |
+| **1. Remote config and feature flags** | Key-value data | Which pre-shipped code path runs | Flag debt |
+| **2. Server-driven UI (SDUI) and binary remote drawing** | Layout trees or drawing commands | Screens, flows, ordering, copy | Schema compatibility, UI jank, backend cost |
+| **3. Embedded sandboxed runtime** | Bytecode, WASM, or binary diffs | Client business logic (and UI only via a forked engine like Shorebird or a paired SDUI bridge) | Footprint, interpreter speed, security and symbolication work |
+| **4. Store-backed delivery** | Store-reviewed modules and assets | Native code and large assets | Still bound by store review |
 
 ### Tier 1: Is remote config enough?
 
@@ -79,36 +82,36 @@ SDUI sends structured data that pre-compiled, pre-reviewed native widgets render
 
 **Rendering traps that cause jank:**
 
-- Wire format: Protocol Buffers are reported to cut payloads by 40-60% versus JSON and pair well with `buf` breaking-change checks. FlatBuffers deserialize faster but skip default verification, which is risky for untrusted payloads.
+- Wire format: Protocol Buffers are reported to cut payloads by 40–60% versus JSON and pair well with `buf` breaking-change checks. FlatBuffers deserialize faster but skip default verification, which is risky for untrusted payloads.
 - iOS: never build a SwiftUI registry that returns `AnyView`. Type erasure breaks structural identity, diffing and `@State` lifetimes. Dispatch with a typed `@ViewBuilder` switch over a closed enum instead.
 - Android: do not pass raw `Map<String, Any>` payloads into Compose. Unstable parameters defeat skipping and trigger recomposition cascades. Decode into `@Immutable` models off the main thread.
 
 ### Tier 3: Embedded runtimes and custom bytecode VMs
 
-This is the closest thing to EAS Update. You embed an interpreter in the signed binary and ship patches to it as data. Each stack makes a different bet.
+This is the closest thing to EAS Update. You embed an interpreter in the signed binary and ship patches to it as data. Each stack makes a different bet—and crucially, **standalone interpreters patch business logic, not UI**, unless paired with an engine fork or UI bridge (explored in depth in [The WebView Illusion and the Logic-vs-UI Trap](./webview-illusion-and-logic-vs-ui.md)).
 
 **Flutter with Shorebird.** Shorebird ships a binary-compatible fork of the Flutter engine with an open-source Rust updater. `shorebird release` builds your store binary; `shorebird patch` compiles changed Dart and distributes a compressed binary diff against that exact release. On Android, a patch is a full ahead-of-time compiled copy of your Dart code, and one independent test reported no measurable cold-start regression and patches from about 11 KB to about 1.4 MB. On iOS, unchanged functions keep running natively from the signed framework while changed functions run in Shorebird's Dart interpreter. Shorebird says 98% or more of a typical patched app stays native.
 
 Know the caveats. Shorebird's FAQ lists an engine overhead of +2.58 MB on Android arm64 and +4.67 MB on iOS arm64. Compiler optimizations can force a small edit to "un-link" a helper and all its callers into the interpreter, and CPU-bound loops there can run up to about 100x slower. Patches cannot change native plugins, the Flutter SDK version or bundled assets, and iOS patches do not run on the simulator.
 
-**Native Android with Ketoy.** Ketoy (0.4.20-alpha) uses a Kotlin compiler plugin to lower `@KetoyComposable` and ViewModel code into a custom register bytecode packed into a signed, Brotli-compressed `.ktx` bundle. Vendor documentation reports bundles of 1.5 KB for a hello-world screen and 8-20 KB for multi-screen surfaces, with sub-millisecond adapter dispatch. These are vendor numbers; the project is alpha, Android-only today, and has no independent production benchmarks. Its optional DexMaker JIT uses `DexClassLoader`, which Play scanners are known to flag, so production teams should keep it disabled and stay in the pure interpreter.
+**Native Android with Ketoy.** Ketoy (0.4.20-alpha) uses a Kotlin compiler plugin to lower `@KetoyComposable` and ViewModel code into a custom register bytecode packed into a signed, Brotli-compressed `.ktx` bundle. Vendor documentation reports bundles of 1.5 KB for a hello-world screen and 8–20 KB for multi-screen surfaces, with sub-millisecond adapter dispatch. These are vendor numbers; the project is alpha, Android-only today, and has no independent production benchmarks. Its optional DexMaker JIT uses `DexClassLoader`, which Play scanners are known to flag, so production teams should keep it disabled and stay in the pure interpreter.
 
-**Kotlin Multiplatform with Zipline.** Cash App's Zipline runs Kotlin/JS inside the QuickJS engine and verifies signed manifests. It remains actively maintained. Its UI companion, Redwood, was discontinued at v0.19.0 in November 2025, so do not start a greenfield UI architecture on it. Zipline fits dynamic business logic (pricing, validation, state rules) behind native or Compose UI. Budget roughly 1.2 MB of native library and about 1-1.5 MB of RAM per Android context, and expect heavy compute to lag V8 considerably.
+**Kotlin Multiplatform with Zipline.** Cash App's Zipline runs Kotlin/JS inside the QuickJS engine and verifies signed manifests. It remains actively maintained. Its UI companion, Redwood, was discontinued at v0.19.0 in November 2025, so do not start a greenfield UI architecture on it. Zipline fits dynamic business logic (pricing, validation, state rules) behind native or Compose UI. Budget roughly 1.2 MB of native library and about 1–1.5 MB of RAM per Android context, and expect heavy compute to lag V8 considerably.
 
 **Native iOS with Patch and WasmKit.** Patch compiles Swift and SwiftUI to WebAssembly and executes updates inside WasmKit, a pure-Swift interpreter. A build-time partitioner sorts functions into pure WASM, bridged host calls, split, or native-only. In Patch's vendor-published census of 24 real SwiftUI apps, automated lowering reached 74.6% of view bodies on average, ranging from 45% for apps dense with custom native views to 100% for the cleanest codebase. Interpreted WebAssembly is one to two orders of magnitude slower than JIT, so it suits event-driven logic and view bodies, not render loops or audio.
 
-**Do-it-yourself engines.** Teams sharing rules across Kotlin, Swift and Rust can embed a standalone interpreter. All of these are interpreters, so they are iOS-safe.
+**Do-it-yourself engines (logic OTA only).** Teams sharing rules across Kotlin, Swift, C#, and Rust can embed a standalone interpreter. All of these are pure interpreters, so they are iOS-safe—but they update isolated logic, not native UI views:
 
 | Engine | Language model | Footprint (reported) | Safety features |
-|---|---|---|---|
-| Wasmi 2.0 | WebAssembly, from Rust, C, Swift, Zig, Go | CLI about 1.2-2.0 MB; smaller as a library | Fuel metering; audited twice |
-| WasmKit | WebAssembly, Swift host | No external dependencies | Isolated linear memory |
-| Wasm3 | WebAssembly, C | About 64 KB code, about 10 KB RAM minimum | Gas metering, memory caps; maintenance mode |
-| Chicory | WebAssembly, pure Java | No native `.so` bloat | Isolated memory inside the JVM |
-| QuickJS | JavaScript, TypeScript, Kotlin/JS | About 400-620 KB engine; 200-400 KB per context | You must remove `eval()` and risky bindings |
-| Lua 5.4 | Lua | About 200 KB runtime | Host must wire limits manually |
-| Rhai | Rust-like script | Under 400 KB WASM32 build | Max-operations, stack and data limits |
-| Starlark | Python-like subset | Compact | Hermetic and guaranteed to terminate |
+| :--- | :--- | :--- | :--- |
+| **Wasmi 2.0** | WebAssembly, from Rust, C, Swift, Zig, Go | CLI about 1.2–2.0 MB; smaller as a library | Fuel metering; audited twice |
+| **WasmKit** | WebAssembly, Swift host | No external dependencies | Isolated linear memory |
+| **Wasm3** | WebAssembly, C | About 64 KB code, about 10 KB RAM minimum | Gas metering, memory caps; maintenance mode |
+| **Chicory** | WebAssembly, pure Java | No native `.so` bloat | Isolated memory inside the JVM |
+| **QuickJS** | JavaScript, TypeScript, Kotlin/JS | About 400–620 KB engine; 200–400 KB per context | You must remove `eval()` and risky bindings |
+| **Lua 5.4** | Lua | About 200 KB runtime | Host must wire limits manually |
+| **Rhai** | Rust-like script | Under 400 KB WASM32 build | Max-operations, stack and data limits |
+| **Starlark** | Python-like subset | Compact | Hermetic and guaranteed to terminate |
 
 Across all of them, chatty calls across the host/guest boundary are the hidden latency trap. Design coarse-grained host calls and batch updates, as Zipline and Redwood do.
 
@@ -125,14 +128,15 @@ When you must change native code, permissions or multi-gigabyte assets, use the 
 Match the mechanism to the bottleneck.
 
 | Team profile | Primary approach | Safety layer | Avoid |
-|---|---|---|---|
-| Native Swift + Kotlin enterprise app (commerce, travel, delivery, finance) | Semantic SDUI with Protobuf and a native component registry on high-churn surfaces | Flags, kill switches, Play In-App Updates | Fine-grained atomic JSON SDUI; Android-only RemoteCompose for cross-platform |
-| Flutter team | Shorebird | Remote config, plus Sentry for Android patch symbolication | Relying on Crashlytics alone for Android patch traces |
-| Pure Android / Compose | Remote config plus semantic SDUI; pilot Ketoy in interpreter mode on non-critical cards | In-App Updates, Feature Delivery | Enabling Ketoy's DexClassLoader JIT |
-| Pure Swift / iOS | Flags plus semantic SwiftUI SDUI; evaluate Patch and WasmKit | Phased Release, Background Assets | `AnyView` registries; On-Demand Resources |
-| KMP team | Zipline for shared business rules | Flags; optional SDUI for layout | New projects on Redwood |
-| Regulated logic (fintech, fraud, compliance) | Wasmi 2.0 or Starlark behind a TUF-style signed updater | Strict anti-rollback, embedded rules fallback | Rolling your own unaudited VM |
-| Under five mobile developers, stable utility, or GPU/sensor-heavy app | **Do not build OTA.** Use remote config, flags and staged store rollouts | Fast CI/CD to TestFlight and Play internal tracks | Over-engineering |
+| :--- | :--- | :--- | :--- |
+| **Native Swift + Kotlin enterprise app** (commerce, travel, delivery, finance) | Semantic SDUI with Protobuf and a native component registry on high-churn surfaces | Flags, kill switches, Play In-App Updates | Fine-grained atomic JSON SDUI; Android-only RemoteCompose for cross-platform |
+| **Flutter team** | Shorebird | Remote config, plus Sentry for Android patch symbolication | Relying on Crashlytics alone for Android patch traces |
+| **Pure Android / Compose** | Remote config plus semantic SDUI; pilot Ketoy in interpreter mode on non-critical cards | In-App Updates, Feature Delivery | Enabling Ketoy's DexClassLoader JIT |
+| **Pure Swift / iOS** | Flags plus semantic SwiftUI SDUI; evaluate Patch and WasmKit | Phased Release, Background Assets | `AnyView` registries; On-Demand Resources |
+| **KMP team** | Zipline for shared business rules | Flags; optional SDUI for layout | New projects on Redwood |
+| **Ionic / Capacitor, .NET MAUI, or Dioxus** | See [WebView Illusion & Logic-vs-UI Trap](./webview-illusion-and-logic-vs-ui.md) | Capawesome/Capgo (Capacitor); SDUI or flags (MAUI/Dioxus) | Assuming Blazor Hybrid or Dioxus Mobile get WebView code OTA |
+| **Regulated logic** (fintech, fraud, compliance) | Wasmi 2.0 or Starlark behind a TUF-style signed updater | Strict anti-rollback, embedded rules fallback | Rolling your own unaudited VM |
+| **Under five mobile developers, stable utility, or GPU/sensor-heavy app** | **Do not build OTA.** Use remote config, flags and staged store rollouts | Fast CI/CD to TestFlight and Play internal tracks | Over-engineering |
 
 That last row deserves emphasis. Apple reports that 90% of submissions are reviewed in under 24 hours, and Google's staged rollouts are mature. Unless review latency or slow user adoption is a measured problem, the upfront engineering, compatibility testing and symbolication upkeep of OTA will cost more than it saves.
 
@@ -193,18 +197,18 @@ Two HTTP rules matter. Serve manifest responses with `Cache-Control: private, ma
 
 ### Payload economics: why binary diffing matters
 
-The source guide models a 1M-monthly-active-user fleet with four OTA pushes per month, a $0.05/GB CDN rate, and 1.5 Mbps 3G throughput. Treat the output as a model, not a measurement.
+The source guide models a 1M-monthly-active-user fleet with four OTA pushes per month, a \$0.05/GB CDN rate, and 1.5 Mbps 3G throughput. Treat the output as a model, not a measurement.
 
 | Delivery method | Monthly fleet transfer | Est. CDN egress | 3G transfer per payload |
-|---|---|---|---|
-| Full 10 MB bundle, no diff | 38.15 TB | about $1,953 | 54.6 s |
-| Binary diff (about 200 KB) | 0.745 TB | about $38 | 1.07 s |
-| SDUI JSON, 20 fetches/user/month | 0.261 TB | about $13 | n/a |
-| Compact bytecode (about 15 KB) | 0.056 TB | about $3 | n/a |
+| :--- | :--- | :--- | :--- |
+| **Full 10 MB bundle, no diff** | 38.15 TB | about \$1,953 | 54.6 s |
+| **Binary diff (about 200 KB)** | 0.745 TB | about \$38 | 1.07 s |
+| **SDUI JSON, 20 fetches/user/month** | 0.261 TB | about \$13 | n/a |
+| **Compact bytecode (about 15 KB)** | 0.056 TB | about \$3 | n/a |
 
 Two lessons follow. Diffing closes most of the cost gap between full-featured runtimes and ultra-compact formats. And SDUI's fetch frequency inverts the picture: a single SDUI screen can be about the size of a whole compact bytecode bundle, yet it is fetched far more often, producing roughly 4.7x more monthly wire volume in the model, plus server layout compute.
 
-Practices that keep patches small: make builds deterministic (strip timestamps, build paths and unstable file ordering), diff uncompressed bytecode rather than already-compressed archives, then compress the patch with Zstandard or Brotli. Classic bsdiff reaches roughly 98-99% reduction on compiled bytecode; HDiffPatch matches or beats it with lower client memory. Verify the SHA-256 of both the downloaded patch and the reconstructed artifact against the signed manifest.
+Practices that keep patches small: make builds deterministic (strip timestamps, build paths and unstable file ordering), diff uncompressed bytecode rather than already-compressed archives, then compress the patch with Zstandard or Brotli. Classic bsdiff reaches roughly 98–99% reduction on compiled bytecode; HDiffPatch matches or beats it with lower client memory. Verify the SHA-256 of both the downloaded patch and the reconstructed artifact against the signed manifest.
 
 ### Zero-trust security: do not rely on TLS alone
 
@@ -220,15 +224,15 @@ TLS protects data in transit. It does nothing if your CDN, storage bucket, build
 
 One invariant governs the client: **the worst outcome of a bad update is running the last known-good bundle, never a crash loop.**
 
-```text
-download -> verify signature + expiry -> check sequence -> verify SHA-256 -> stage atomically
-                                                                                |
-                                                                                v
-embedded baseline (permanent floor)      STAGED --cold start--> BOOTING --first frame--> COMMITTED
-                                                                   |
-                                                         crash or hang before ready
-                                                                   v
-                                                      BLACKLIST hash -> fall back
+```mermaid
+flowchart TD
+    DL[Download Artifact] --> Verify[Verify Ed25519 Signature & Expiry]
+    Verify --> Seq[Check Monotonic Sequence & SHA-256]
+    Seq --> Staged[STAGED: Atomic Unpack & Pointer Swap]
+    Staged -->|Next Cold Start| Booting[BOOTING: Persist State Before Mount]
+    Booting -->|First Frame / notifyAppReady| Committed[COMMITTED: Healthy Active Slot]
+    Booting -->|Crash or Hang Before Ready| Blacklist[BLACKLIST Hash]
+    Blacklist --> Fallback[Fall Back to Last Committed Slot or Embedded Baseline]
 ```
 
 Five disciplines make it work:
@@ -248,7 +252,7 @@ Both security and store compliance live in the host bridge. Expose narrow, domai
 Unlike Apple's fixed seven-day phased release, which can pause but not rewind, an OTA backend can offer real rollback.
 
 1. **Ring 0:** internal channel on production-signed physical devices.
-2. **Ring 1:** a 1-5% stratified canary, bucketed deterministically by hashing a stable device ID with the update ID. Hold for 60-90 minutes for urgent hotfixes or a day for larger changes.
+2. **Ring 1:** a 1–5% stratified canary, bucketed deterministically by hashing a stable device ID with the update ID. Hold for 60–90 minutes for urgent hotfixes or a day for larger changes.
 3. **Automated halt gates:** the guide's reference thresholds include a drop of more than 0.3% in crash-free sessions versus baseline, or a boot-revert rate above 0.1% (commit rate below 99.5%).
 4. **Progressive ramp:** 25%, then 50%, then 100%, tracking change-failure rate and time to recovery against DORA elite benchmarks.
 
@@ -258,7 +262,7 @@ OTA fails in practice when engineers hate the inner loop or cannot read producti
 
 ### Inner-loop speed
 
-Compiled-to-OTA pipelines can stall at 15-20 seconds per save. Cash App's published case study on Zipline hot reload cut that to about 2.7 seconds through nine incremental optimizations, among them Gradle file watching, incremental compilation, separate dev and prod tasks, the Gradle configuration cache, and replacing polling with WebSockets. The key finding: at the end, running the app in QuickJS took 30 ms while the Kotlin/JS compiler consumed 1,800 ms. Build-graph plumbing, not the on-device VM, drives iteration pain.
+Compiled-to-OTA pipelines can stall at 15–20 seconds per save. Cash App's published case study on Zipline hot reload cut that to about 2.7 seconds through nine incremental optimizations, among them Gradle file watching, incremental compilation, separate dev and prod tasks, the Gradle configuration cache, and replacing polling with WebSockets. The key finding: at the end, running the app in QuickJS took 30 ms while the Kotlin/JS compiler consumed 1,800 ms. Build-graph plumbing, not the on-device VM, drives iteration pain.
 
 Companion tools help. Shorebird has `shorebird preview` for release-mode patch testing on devices, Ketoy ships an IDE plugin that inspects `.ktx` bundles, and DivKit offers a live preview sandbox. Several projects also publish machine-readable context for AI coding assistants so generated code stays inside the sandbox.
 
@@ -284,10 +288,10 @@ Because OTA bypasses the store, manual store QA no longer catches regressions. A
 Once review latency or slow adoption justifies the investment, phase it to cap the blast radius.
 
 | Days | Focus | Deliverables |
-|---|---|---|
-| 1-30 | Foundation and safety harness | Multi-key Ed25519 verification, native fingerprinting, three-state loader, backup-excluded storage, OTA telemetry, chaos tests on real devices |
-| 31-60 | One high-churn surface | A single non-critical screen or logic module with 5-10 semantic components or narrow capabilities; automated symbol uploads; schema-breaking checks in CI |
-| 61-90 | Canary automation and governance | Stratified rings (5%, 25%, 100%) with crash-free halt rules, golden-path visual snapshots, a written policy separating what ships over the air from what needs full store review |
+| :--- | :--- | :--- |
+| **1–30** | Foundation and safety harness | Multi-key Ed25519 verification, native fingerprinting, three-state loader, backup-excluded storage, OTA telemetry, chaos tests on real devices |
+| **31–60** | One high-churn surface | A single non-critical screen or logic module with 5–10 semantic components or narrow capabilities; automated symbol uploads; schema-breaking checks in CI |
+| **61–90** | Canary automation and governance | Stratified rings (5%, 25%, 100%) with crash-free halt rules, golden-path visual snapshots, a written policy separating what ships over the air from what needs full store review |
 
 That policy is the most important document you will write. Bug fixes, copy and layout or logic tweaks within the reviewed purpose can travel over the air. New permissions, native SDKs and net-new major features must go through App Store and Google Play review.
 
@@ -319,6 +323,8 @@ Over-the-air updates for compiled apps are a spectrum, not a product. Start with
 
 If you are weighing these options, start by writing down which of your last ten production incidents an OTA mechanism would have shortened, and by how much. That list usually points to the right tier.
 
+Next in this v2 series: **[The WebView Illusion and the Logic-vs-UI Trap: OTA Updates in Ionic, .NET MAUI, and Dioxus](./webview-illusion-and-logic-vs-ui.md)**.
+
 ## Sources and notes
 
 This article synthesizes the research compilation *Engineering Over-the-Air Updates Beyond Expo* and the primary sources it cites. Vendor-reported figures (Shorebird, Ketoy, Patch) are labelled as such and have not been independently verified here. The bandwidth table is a model, not a measurement.
@@ -340,3 +346,4 @@ The full research document is available for download:
 - [Glovo: scaling BDUI with screenshot testing](https://tech-blog.glovoapp.com/blog/scaling-bdui-how-we-solved-visual-regression-at-scale-with-screenshot-testing/)
 - [Wasmi 2.0 release notes](https://wasmi-labs.github.io/blog/posts/wasmi-v2.0/)
 - [Android In-App Updates guide](https://developer.android.com/guide/playcore/in-app-updates) and [Play Feature Delivery overview](https://developer.android.com/guide/playcore/feature-delivery)
+
