@@ -63,6 +63,46 @@
     "srcFile": "src/content/blogs/import-free-declaration-apis/index.md",
     "diagramIndex": 2
   },
+  "diagram-9b8199718819cf81": {
+    "hash": "9b8199718819cf81",
+    "type": "flowchart",
+    "width": 187,
+    "height": 484,
+    "srcFile": "src/content/blogs/iteration-driven-development.md",
+    "diagramIndex": 1
+  },
+  "diagram-d5c96ebaea67ba56": {
+    "hash": "d5c96ebaea67ba56",
+    "type": "flowchart",
+    "width": 1042,
+    "height": 64,
+    "srcFile": "src/content/blogs/iteration-driven-development.md",
+    "diagramIndex": 2
+  },
+  "diagram-34964f27ec973bc9": {
+    "hash": "34964f27ec973bc9",
+    "type": "flowchart",
+    "width": 550,
+    "height": 220,
+    "srcFile": "src/content/blogs/iteration-driven-development.md",
+    "diagramIndex": 3
+  },
+  "diagram-216801f1982b6793": {
+    "hash": "216801f1982b6793",
+    "type": "flowchart",
+    "width": 1023,
+    "height": 147,
+    "srcFile": "src/content/blogs/iteration-driven-development.md",
+    "diagramIndex": 4
+  },
+  "diagram-be4efaaf2997b3f6": {
+    "hash": "be4efaaf2997b3f6",
+    "type": "flowchart",
+    "width": 930,
+    "height": 64,
+    "srcFile": "src/content/blogs/iteration-driven-development.md",
+    "diagramIndex": 5
+  },
   "diagram-eeef92e45bc6d0fd": {
     "hash": "eeef92e45bc6d0fd",
     "type": "flowchart",

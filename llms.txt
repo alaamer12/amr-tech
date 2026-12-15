@@ -9,6 +9,7 @@
 
 ## Posts & Document Collections
 
+- [Iteration-Driven Development (IDD): Outcome-Bound Autonomous Software Engineering](https://alaamer12.github.io/amr-tech/blogs/iteration-driven-development/): v1, 2026-12-15, Software Architecture
 - [C# & .NET 10 Hidden Diamonds: 90 Advanced BCL Types, Language Features, and CLR Internals](https://alaamer12.github.io/amr-tech/blogs/csharp-dotnet-10-hidden-diamonds/): v1, 2026-12-14, Software Engineering
 - [Python's Hidden Diamonds: 93 Advanced Standard Library Tools, Typing Patterns, and CPython Internals](https://alaamer12.github.io/amr-tech/blogs/python-hidden-diamonds/): v1, 2026-12-14, Software Engineering
 - [Rust's Hidden Diamonds: 90 Advanced Standard Library Tools, Type-System Patterns, and Compiler Internals](https://alaamer12.github.io/amr-tech/blogs/rust-hidden-diamonds/): v1, 2026-12-14, Software Engineering
