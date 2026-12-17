@@ -1,0 +1,306 @@
+// Highlighted words & inline semantic callouts.
+// Works with markdown `==word=={...}`, raw `<mark class="hl">`, and `<Highlight />`.
+// Every visual token is driven by CSS custom properties so presets, variants,
+// fonts, and dual-theme custom colors compose without specificity wars.
+
+.hl,
+mark.hl {
+  --hl-fg: var(--accent);
+  --hl-bg: var(--mark-bg);
+  --hl-border: color-mix(in srgb, var(--hl-fg) 30%, transparent);
+  --hl-glow: color-mix(in srgb, var(--hl-fg) 22%, transparent);
+  --hl-on-solid: #ffffff;
+  --hl-font: inherit;
+  --hl-weight: 650;
+  --hl-radius: 0.28em;
+  --hl-pad-x: 0.3em;
+  --hl-pad-y: 0.04em;
+
+  font-family: var(--hl-font);
+  font-weight: var(--hl-weight);
+  color: var(--hl-fg);
+  background: var(--hl-bg);
+  border: 1px solid var(--hl-border);
+  border-radius: var(--hl-radius);
+  padding: var(--hl-pad-y) var(--hl-pad-x);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  line-height: inherit;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+// Inside headings, keep line-height tight and avoid shifting vertical rhythm.
+h1 .hl,
+h2 .hl,
+h3 .hl,
+h4 .hl {
+  --hl-pad-y: 0.02em;
+  --hl-pad-x: 0.24em;
+}
+
+// ---------------------------------------------------------------------------
+// Variants
+// ---------------------------------------------------------------------------
+
+.hl[data-hl-variant='text'] {
+  background: transparent;
+  border-color: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.hl[data-hl-variant='underline'] {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--hl-border);
+  border-radius: 0;
+  padding: 0 0.05em 0.04em;
+}
+
+.hl[data-hl-variant='solid'] {
+  background: var(--hl-fg);
+  color: var(--hl-on-solid);
+  border-color: transparent;
+}
+
+.hl[data-hl-variant='glow'] {
+  box-shadow: 0 0 14px var(--hl-glow);
+}
+
+.hl[data-hl-variant='gradient'] {
+  background: linear-gradient(
+    120deg,
+    var(--hl-fg) 0%,
+    var(--hl-fg-2, var(--accent)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  border-color: transparent;
+  padding: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Font presets (mapped to project's bundled font variables)
+// ---------------------------------------------------------------------------
+
+.hl[data-hl-font='chrome'],
+.hl[data-hl-font='sans'] {
+  --hl-font: var(--font-chrome);
+  letter-spacing: -0.015em;
+}
+
+.hl[data-hl-font='title'],
+.hl[data-hl-font='display'] {
+  --hl-font: var(--font-title);
+  letter-spacing: 0;
+}
+
+.hl[data-hl-font='body'],
+.hl[data-hl-font='serif'] {
+  --hl-font: var(--font-body);
+}
+
+.hl[data-hl-font='mono'] {
+  --hl-font: var(--font-mono);
+  font-size: 0.9em;
+  letter-spacing: -0.02em;
+}
+
+.hl[data-hl-font='logo'] {
+  --hl-font: var(--font-logo);
+}
+
+.hl[data-hl-font='verse'],
+.hl[data-hl-font='editorial'] {
+  --hl-font: var(--font-verse);
+  font-style: italic;
+}
+
+// ---------------------------------------------------------------------------
+// Dual-theme brand & palette presets
+// ---------------------------------------------------------------------------
+
+// WhatsApp brand green
+.hl[data-hl='whatsapp'] {
+  --hl-fg: #0f7b6c;
+  --hl-bg: rgba(18, 140, 126, 0.11);
+  --hl-border: rgba(18, 140, 126, 0.34);
+  --hl-glow: rgba(18, 140, 126, 0.2);
+  --hl-on-solid: #ffffff;
+  --hl-font: var(--font-chrome);
+  --hl-weight: 750;
+}
+
+[data-theme='dark'] .hl[data-hl='whatsapp'] {
+  --hl-fg: #25d366;
+  --hl-bg: rgba(37, 211, 102, 0.13);
+  --hl-border: rgba(37, 211, 102, 0.36);
+  --hl-glow: rgba(37, 211, 102, 0.24);
+  --hl-on-solid: #052210;
+}
+
+// Site core terracotta
+.hl[data-hl='terracotta'] {
+  --hl-fg: var(--accent);
+  --hl-bg: color-mix(in srgb, var(--accent) 13%, transparent);
+  --hl-border: color-mix(in srgb, var(--accent) 34%, transparent);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='terracotta'] {
+  --hl-on-solid: #140b08;
+}
+
+// Sage green
+.hl[data-hl='sage'] {
+  --hl-fg: #2f6f4f;
+  --hl-bg: rgba(47, 111, 79, 0.11);
+  --hl-border: rgba(47, 111, 79, 0.32);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='sage'] {
+  --hl-fg: #6fae8f;
+  --hl-bg: rgba(111, 174, 143, 0.14);
+  --hl-border: rgba(111, 174, 143, 0.34);
+  --hl-on-solid: #091d13;
+}
+
+// Slate blue
+.hl[data-hl='slate'] {
+  --hl-fg: #3b6ea5;
+  --hl-bg: rgba(59, 110, 165, 0.11);
+  --hl-border: rgba(59, 110, 165, 0.32);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='slate'] {
+  --hl-fg: #7aa7d9;
+  --hl-bg: rgba(122, 167, 217, 0.14);
+  --hl-border: rgba(122, 167, 217, 0.34);
+  --hl-on-solid: #081523;
+}
+
+// Amber
+.hl[data-hl='amber'] {
+  --hl-fg: #b45309;
+  --hl-bg: rgba(180, 83, 9, 0.11);
+  --hl-border: rgba(180, 83, 9, 0.32);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='amber'] {
+  --hl-fg: #e0a458;
+  --hl-bg: rgba(224, 164, 88, 0.14);
+  --hl-border: rgba(224, 164, 88, 0.34);
+  --hl-on-solid: #211404;
+}
+
+// Purple
+.hl[data-hl='purple'] {
+  --hl-fg: #7e57c2;
+  --hl-bg: rgba(126, 87, 194, 0.11);
+  --hl-border: rgba(126, 87, 194, 0.32);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='purple'] {
+  --hl-fg: #a78bda;
+  --hl-bg: rgba(167, 139, 218, 0.14);
+  --hl-border: rgba(167, 139, 218, 0.34);
+  --hl-on-solid: #180e29;
+}
+
+// Android green
+.hl[data-hl='android'] {
+  --hl-fg: #0d8a47;
+  --hl-bg: rgba(13, 138, 71, 0.11);
+  --hl-border: rgba(13, 138, 71, 0.32);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='android'] {
+  --hl-fg: #3ddc84;
+  --hl-bg: rgba(61, 220, 132, 0.13);
+  --hl-border: rgba(61, 220, 132, 0.34);
+  --hl-on-solid: #052112;
+}
+
+// iOS / Apple blue
+.hl[data-hl='ios'] {
+  --hl-fg: #0066cc;
+  --hl-bg: rgba(0, 102, 204, 0.1);
+  --hl-border: rgba(0, 102, 204, 0.3);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='ios'] {
+  --hl-fg: #3898ff;
+  --hl-bg: rgba(56, 152, 255, 0.14);
+  --hl-border: rgba(56, 152, 255, 0.34);
+  --hl-on-solid: #04182e;
+}
+
+// Firebase amber-gold
+.hl[data-hl='firebase'] {
+  --hl-fg: #b45309;
+  --hl-bg: rgba(245, 158, 11, 0.12);
+  --hl-border: rgba(245, 158, 11, 0.34);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='firebase'] {
+  --hl-fg: #ffca28;
+  --hl-bg: rgba(255, 202, 40, 0.13);
+  --hl-border: rgba(255, 202, 40, 0.34);
+  --hl-on-solid: #261b00;
+}
+
+// Telegram sky blue
+.hl[data-hl='telegram'] {
+  --hl-fg: #0077b5;
+  --hl-bg: rgba(0, 119, 181, 0.11);
+  --hl-border: rgba(0, 119, 181, 0.32);
+  --hl-on-solid: #ffffff;
+}
+
+[data-theme='dark'] .hl[data-hl='telegram'] {
+  --hl-fg: #2aabee;
+  --hl-bg: rgba(42, 171, 238, 0.14);
+  --hl-border: rgba(42, 171, 238, 0.34);
+  --hl-on-solid: #041c29;
+}
+
+// ---------------------------------------------------------------------------
+// Dual-theme inline custom overrides (`--hl-fg-dark`, `--hl-bg-dark`, etc.)
+// ---------------------------------------------------------------------------
+
+[data-theme='dark'] .hl[style*='--hl-fg-dark'] {
+  --hl-fg: var(--hl-fg-dark);
+}
+
+[data-theme='dark'] .hl[style*='--hl-bg-dark'] {
+  --hl-bg: var(--hl-bg-dark);
+}
+
+[data-theme='dark'] .hl[style*='--hl-border-dark'] {
+  --hl-border: var(--hl-border-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .hl[style*='--hl-fg-dark'] {
+    --hl-fg: var(--hl-fg-dark);
+  }
+  :root:not([data-theme]) .hl[style*='--hl-bg-dark'] {
+    --hl-bg: var(--hl-bg-dark);
+  }
+  :root:not([data-theme]) .hl[style*='--hl-border-dark'] {
+    --hl-border: var(--hl-border-dark);
+  }
+}
+

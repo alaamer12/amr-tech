@@ -1,0 +1,93 @@
+---
+export interface Props {
+  /** Built-in dual-theme brand or palette preset. */
+  preset?:
+    | 'whatsapp'
+    | 'terracotta'
+    | 'sage'
+    | 'slate'
+    | 'amber'
+    | 'purple'
+    | 'android'
+    | 'ios'
+    | 'firebase'
+    | 'telegram';
+  /** Visual treatment of the highlight. */
+  variant?: 'soft' | 'text' | 'underline' | 'solid' | 'glow' | 'gradient';
+  /** Font family preset from the site's typography scale. */
+  font?:
+    | 'chrome'
+    | 'sans'
+    | 'title'
+    | 'display'
+    | 'body'
+    | 'serif'
+    | 'mono'
+    | 'logo'
+    | 'verse'
+    | 'editorial';
+  /** Custom font weight (e.g. 700, 800). */
+  weight?: number | string;
+  /** Light-mode (or shared) foreground color. */
+  color?: string;
+  /** Dark-mode foreground color override. */
+  darkColor?: string;
+  /** Light-mode (or shared) background color. */
+  bg?: string;
+  /** Dark-mode background color override. */
+  darkBg?: string;
+  /** Border or underline color. */
+  border?: string;
+  /** Dark-mode border color override. */
+  darkBorder?: string;
+  /** Border radius override. */
+  radius?: string;
+  /** Secondary color for `variant="gradient"`. */
+  color2?: string;
+  /** HTML tag to render (defaults to `<mark>`). */
+  as?: 'mark' | 'span';
+  class?: string;
+}
+
+const {
+  preset,
+  variant = 'soft',
+  font,
+  weight,
+  color,
+  darkColor,
+  bg,
+  darkBg,
+  border,
+  darkBorder,
+  radius,
+  color2,
+  as: Tag = 'mark',
+  class: className,
+} = Astro.props;
+
+const styleVars = [
+  weight !== undefined ? `--hl-weight: ${weight}` : '',
+  color ? `--hl-fg: ${color}` : '',
+  darkColor ? `--hl-fg-dark: ${darkColor}` : '',
+  bg ? `--hl-bg: ${bg}` : '',
+  darkBg ? `--hl-bg-dark: ${darkBg}` : '',
+  border ? `--hl-border: ${border}` : '',
+  darkBorder ? `--hl-border-dark: ${darkBorder}` : '',
+  radius ? `--hl-radius: ${radius}` : '',
+  color2 ? `--hl-fg-2: ${color2}` : '',
+]
+  .filter(Boolean)
+  .join('; ');
+---
+
+<Tag
+  class:list={['hl', className]}
+  data-hl={preset}
+  data-hl-variant={variant}
+  data-hl-font={font}
+  style={styleVars || undefined}
+>
+  <slot />
+</Tag>
+

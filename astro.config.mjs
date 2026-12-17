@@ -4,6 +4,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { transformerMetaHighlight, transformerMetaWordHighlight } from '@shikijs/transformers';
 import { transformerMetaTitle, transformerMetaDiff } from './src/lib/shiki-meta.mjs';
 import { amrDerivedTitle } from './src/lib/remark/derived-title.mjs';
+import { amrHighlight } from './src/lib/remark/highlight.mjs';
 import { arabicBlockDirection } from './src/lib/remark/arabic-direction.mjs';
 import { createTreeLinksPlugin } from './src/lib/remark/tree-links.mjs';
 import { createAttachmentPlugin } from './src/lib/remark/attachments.mjs';
@@ -62,7 +63,7 @@ export default defineConfig({
       ],
     },
     processor: satteri({
-      mdastPlugins: [amrDerivedTitle, amrMermaid, arabicBlockDirection, createTreeLinksPlugin(`${SITE_BASE}/`), createAttachmentPlugin(SITE_BASE)],
+      mdastPlugins: [amrDerivedTitle, amrHighlight, amrMermaid, arabicBlockDirection, createTreeLinksPlugin(`${SITE_BASE}/`), createAttachmentPlugin(SITE_BASE)],
       hastPlugins: [createMediaBasePlugin(SITE_BASE), taskListLabels],
     }),
   },

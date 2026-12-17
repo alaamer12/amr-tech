@@ -117,14 +117,14 @@ When you sideload an APK directly onto your own phone, you bypass Google Play Co
 
 ---
 
-## How WhatsApp Knows a New Message Arrived Without Polling
+## How ==WhatsApp=={preset="whatsapp" variant="text" font="chrome" weight="800"} Knows a New Message Arrived Without Polling
 
 If mobile OSes ban apps from checking servers every minute, how does WhatsApp notify you within a second of a friend hitting send—even when the app has been swiped closed for hours?
 
-**WhatsApp does not poll.** The moment you minimize or close WhatsApp, the app goes completely to sleep. Instead of letting 40 installed apps wake your CPU and cellular modem every 60 seconds, Android and iOS maintain **one single, low-power, OS-level persistent connection** shared by every app on the phone:
+==WhatsApp does not poll.=={preset="whatsapp" variant="soft" font="chrome" weight="700"} The moment you minimize or close WhatsApp, the app goes completely to sleep. Instead of letting 40 installed apps wake your CPU and cellular modem every 60 seconds, Android and iOS maintain **one single, low-power, OS-level persistent connection** shared by every app on the phone:
 
-- **On Android:** Managed by Google Play Services via **Firebase Cloud Messaging (FCM)**.
-- **On iOS:** Managed by Apple's operating system via **Apple Push Notification service (APNs)**.
+- **On ==Android=={android text}:** Managed by Google Play Services via **==Firebase Cloud Messaging (FCM)=={firebase text}**.
+- **On ==iOS=={ios text}:** Managed by Apple's operating system via **==Apple Push Notification service (APNs)=={ios text}**.
 
 ### The 4-Stage Push Pipeline
 

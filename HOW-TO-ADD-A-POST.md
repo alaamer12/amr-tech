@@ -186,6 +186,34 @@ Shiki, build-time, dual light/dark themes. Meta syntax supported:
 ```
 ````
 
+## Highlighted words
+
+Highlight specific words or phrases inside headings, prose, lists, blockquotes, or tables using `==text==` with optional `{...}` customization:
+
+```markdown
+## How ==WhatsApp=={preset="whatsapp" variant="text" font="chrome" weight="800"} Knows a New Message Arrived
+
+Use ==default terracotta==, ==WhatsApp=={whatsapp}, ==underlined=={sage underline}, or ==custom dual-theme=={color="#be123c" darkColor="#fb7185" font="mono" weight="700"}.
+```
+
+### Markdown options (`{...}`)
+
+- **Presets (`preset="..."` or bare token):** `whatsapp`, `terracotta`, `sage`, `slate`, `amber`, `purple`, `android`, `ios`, `firebase`, `telegram` — all tuned for both dark and light themes.
+- **Variants (`variant="..."` or bare token):**
+  - `soft` *(default)* — tinted pill background with hairline border.
+  - `text` — colored typography only (ideal in headings).
+  - `underline` — transparent background with bottom accent rule.
+  - `solid` — filled badge with contrast-safe foreground.
+  - `glow` — tinted pill with subtle ambient glow.
+  - `gradient` — multi-stop gradient text (`color` → `color2`).
+- **Fonts (`font="..."` or bare token):** `chrome` / `sans` (Space Grotesk), `title` / `display` (Instrument Serif), `body` / `serif` (Literata), `mono` (JetBrains Mono), `logo` (Fraunces), `verse` / `editorial` (EB Garamond).
+- **Custom overrides:** `weight="800"`, `color="#..."`, `darkColor="#..."`, `bg="..."`, `darkBg="..."`, `border="..."`, `darkBorder="..."`, `radius="..."`, `color2="..."`, `class="..."`.
+- **Escape literal `==`:** write `\==`.
+
+### Astro component (`src/components/Highlight.astro`)
+
+For `.astro` templates or MDX, import `Highlight.astro` with the same props (`preset`, `variant`, `font`, `weight`, `color`, `darkColor`, `bg`, `darkBg`, `border`, `darkBorder`, `radius`, `color2`, `as="mark" | "span"`).
+
 ## Footnotes / references
 
 GFM footnotes work out of the box: `claim[^1]` plus `[^1]: source note`. They render as a numbered references section with back-links.
