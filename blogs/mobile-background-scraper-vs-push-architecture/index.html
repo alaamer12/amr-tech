@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="en" data-base="/amr-tech/"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right — Amr</title><meta name="description" content="Learn why iOS and Android block 1-minute background polling, when an Android Foreground Service works for sideloaded APKs vs. Google Play, how WhatsApp wakes sleeping phones via FCM/APNs, and how to build a decoupled scraper-to-push architecture."><link rel="canonical" href="https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/"><meta property="og:site_name" content="Amr"><meta property="og:title" content="Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right — Amr"><meta property="og:type" content="article"><meta property="og:url" content="https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/"><meta property="og:image" content="https://alaamer12.github.io/amr-tech/_astro/cover.DQtaXbSI_2oWF3I.webp"><meta property="og:description" content="Learn why iOS and Android block 1-minute background polling, when an Android Foreground Service works for sideloaded APKs vs. Google Play, how WhatsApp wakes sleeping phones via FCM/APNs, and how to build a decoupled scraper-to-push architecture."><meta property="og:locale" content="en_US"><meta property="article:published_time" content="2026-12-17T00:00:00.000Z"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right — Amr"><meta name="twitter:description" content="Learn why iOS and Android block 1-minute background polling, when an Android Foreground Service works for sideloaded APKs vs. Google Play, how WhatsApp wakes sleeping phones via FCM/APNs, and how to build a decoupled scraper-to-push architecture."><meta name="twitter:image" content="https://alaamer12.github.io/amr-tech/_astro/cover.DQtaXbSI_2oWF3I.webp"><link rel="alternate" type="application/rss+xml" title="Amr" href="/amr-tech/rss.xml"><link rel="sitemap" type="application/xml" href="/amr-tech/sitemap-index.xml"><link rel="icon" type="image/svg+xml" href="/amr-tech/favicon.svg"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/amr-tech/_astro/ClientRouter.astro_astro_type_script_index_0_lang.DXqcZz58.js"></script><script type="application/ld+json">[{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right","description":"Learn why iOS and Android block 1-minute background polling, when an Android Foreground Service works for sideloaded APKs vs. Google Play, how WhatsApp wakes sleeping phones via FCM/APNs, and how to build a decoupled scraper-to-push architecture.","url":"https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/","image":"https://alaamer12.github.io/amr-tech/_astro/cover.DQtaXbSI_2oWF3I.webp","datePublished":"2026-12-17T00:00:00.000Z","dateModified":"2026-12-17T00:00:00.000Z","inLanguage":"en","author":{"@type":"Person","name":"Amr"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://alaamer12.github.io/amr-tech//"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://alaamer12.github.io/amr-tech/blogs/"},{"@type":"ListItem","position":3,"name":"Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right","item":"https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/"}]}]</script><link rel="stylesheet" href="/amr-tech/_astro/BaseLayout.BNz3qXMk.css"><style>@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
+</style><style>[data-astro-transition-scope="astro-nfpogox7-1"] { view-transition-name: astro-nfpogox7-1; }@layer astro { ::view-transition-old(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-astro-transition-scope="astro-nfpogox7-1"><script data-astro-rerun>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+        try {
+          document.documentElement.dataset.align = localStorage.getItem('align') || 'left';
+        } catch {
+          document.documentElement.dataset.align = 'left';
+        }
+      })();
+    </script><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><div class="site-header__inner"><a class="site-header__brand" href="/amr-tech/blogs/" aria-label="Amr home"><svg class="site-header__logo" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" opacity="0.08"></rect><path d="M9 22l7-12 7 12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="16" cy="24" r="1.6" fill="currentColor"></circle></svg>Amr</a><div class="align-toggle" role="group" aria-label="Content alignment"><button class="align-toggle__btn" type="button" data-align="left" aria-label="Align content left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="18" y2="18"></line></svg></button><button class="align-toggle__btn" type="button" data-align="center" aria-label="Align content center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="6" y1="12" x2="18" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg></button><button class="align-toggle__btn" type="button" data-align="right" aria-label="Align content right"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="6" y1="18" x2="21" y2="18"></line></svg></button></div><script type="module">function e(){let e=[...document.querySelectorAll(`[data-align]`)];function t(t){document.documentElement.dataset.align=t;for(let n of e)n.classList.toggle(`align-toggle__btn--active`,n.dataset.align===t),n.setAttribute(`aria-pressed`,String(n.dataset.align===t));try{localStorage.setItem(`align`,t)}catch{}}for(let n of e)n.addEventListener(`click`,()=>t(n.dataset.align??`left`)),n.classList.toggle(`align-toggle__btn--active`,n.dataset.align===document.documentElement.dataset.align)}document.addEventListener(`astro:page-load`,e);</script><nav class="site-header__actions" aria-label="Main"><a class="site-header__icon-link" href="/amr-tech/rss.xml" aria-label="RSS feed"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9H4v-9zm0-5a14 14 0 0 1 14 14h-4A10 10 0 0 0 4 10V6zm2.5-2A16.5 16.5 0 0 1 22.5 21h-4A12.5 12.5 0 0 0 6.5 8.5v-4.5z" opacity="0"></path><circle cx="6.18" cy="17.82" r="2.18"></circle><path d="M4 4.05v3.06c9.39.3 12.56 3.4 12.89 12.89h3.06C19.7 9.2 14.8 4.3 4 4.05zm0 6.12v3.06c3.9.24 6.6 2.95 6.82 6.82h3.06C15.53 14.23 11.77 10.47 4 10.17z"></path></svg></a><button class="theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle><svg class="theme-toggle__icon theme-toggle__icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="theme-toggle__icon theme-toggle__icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></button><script type="module">var e=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches,t=!1;function n(e){let t=innerWidth,n=innerHeight,r=t/2,i=n/2;if(e){let t=e.getBoundingClientRect();r=t.left+t.width/2,i=t.top+t.height/2}let a=Math.hypot(Math.max(r,t-r),Math.max(i,n-i));return{cx:r,cy:i,maxRadius:a,vw:t,vh:n}}function r(e){let t=`${e.cx/e.vw*100}%`,n=`${e.cy/e.vh*100}%`,r=e.maxRadius/(Math.hypot(e.vw,e.vh)/Math.SQRT2)*100;return[`circle(0% at ${t} ${n})`,`circle(${r}% at ${t} ${n})`]}function i(e){let t=document.createElement(`div`);return t.className=`morph-ring`,t.style.left=`${e.cx-e.maxRadius}px`,t.style.top=`${e.cy-e.maxRadius}px`,t.style.width=t.style.height=`${e.maxRadius*2}px`,t.style.viewTransitionName=`ring`,document.body.appendChild(t),t}function a(e){document.documentElement.dataset.theme=e?`dark`:`light`;try{localStorage.setItem(`theme`,e?`dark`:`light`)}catch{}}function o(a,o,s){if(t)return;if(typeof document.startViewTransition!=`function`||e()){o();return}let c=n(a),l=r(c),u=document.documentElement,d=null;t=!0,u.dataset.morphing=``,u.style.setProperty(`--morph-dur`,`${s}ms`),u.style.setProperty(`--morph-clip-from`,l[0]);let f=document.startViewTransition(()=>{o(),d=i(c)});f.finished.finally(()=>{t=!1,d?.remove(),delete u.dataset.morphing,u.style.removeProperty(`--morph-dur`),u.style.removeProperty(`--morph-clip-from`)}),f.ready.then(()=>{u.animate({clipPath:l},{duration:s,easing:`ease-in-out`,fill:`forwards`,pseudoElement:`::view-transition-new(root)`})}).catch(()=>{})}function s(){let e=document.querySelector(`[data-theme-toggle]`);e&&e.addEventListener(`click`,()=>{let t=document.documentElement.dataset.theme!==`dark`;o(e,()=>a(t),400)})}document.addEventListener(`astro:page-load`,s);</script></nav></div></header><main class="page" id="main-content"><script data-astro-rerun>(function(){const base = "/amr-tech/";
+const slug = "mobile-background-scraper-vs-push-architecture";
+const versionNums = [1];
+const latestVersion = 1;
+
+    (() => {
+      const q = new URLSearchParams(location.search).get('version');
+      if (!q) return;
+      const wanted = q === 'latest' ? latestVersion : Number(q);
+      const path = location.pathname;
+      const bare = base + 'blogs/' + slug + '/';
+      if (!Number.isInteger(wanted) || !versionNums.includes(wanted)) {
+        if (path !== bare) location.replace(bare);
+        else history.replaceState(null, '', bare);
+        return;
+      }
+      const target = wanted === latestVersion ? bare : bare + 'v' + wanted + '/';
+      if (path !== target) location.replace(target);
+      else history.replaceState(null, '', target);
+    })();
+  })();</script><div class="reading-progress" aria-hidden="true"></div><script type="module">var e=document.documentElement,t=!1;function n(){t=!1;let n=document.querySelector(`.reading-progress`);if(!n)return;let r=e.scrollHeight-e.clientHeight;n.style.setProperty(`--progress`,r>0?(e.scrollTop/r).toFixed(4):`0`)}function r(){t||(t=!0,requestAnimationFrame(n))}addEventListener(`scroll`,r,{passive:!0}),addEventListener(`resize`,r,{passive:!0}),document.addEventListener(`astro:page-load`,n);</script><div class="post-shell"><article class="post-column" data-pagefind-body><div class="post-topbar"><a class="post-back" href="/amr-tech/blogs/">← Blog</a><button class="copy-page" type="button" data-copy-page data-md-url="/amr-tech/blogs/mobile-background-scraper-vs-push-architecture.md"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span data-copy-label>Copy Page</span></button><script type="module">function e(){let e=document.querySelector(`[data-copy-page]`);if(!e)return;let t=e.querySelector(`[data-copy-label]`);e.addEventListener(`click`,async()=>{let n=e.getAttribute(`data-md-url`);t.textContent=`Copying…`;try{let e=await fetch(n).then(e=>{if(!e.ok)throw Error(`mirror missing`);return e.text()});await navigator.clipboard.writeText(e),t.textContent=`Copied ✓`}catch{t.textContent=`Copy failed`}setTimeout(()=>{t.textContent=`Copy Page`},2e3)})}document.addEventListener(`astro:page-load`,e);</script></div><header class="post-header"><div class="post-header__meta"><span class="meta-label">17 December 2026</span><span class="card__category">Software Architecture</span><span class="visually-hidden" data-pagefind-filter="category:Software Architecture"></span><span class="visually-hidden" data-pagefind-meta="date:17 December 2026"></span></div><h1 class="post-title post-header__title" lang="en" data-pagefind-meta="title">Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right</h1><p class="post-lede post-header__lede" lang="en">Learn why iOS and Android block 1-minute background polling, when an Android Foreground Service works for sideloaded APKs vs. Google Play, how WhatsApp wakes sleeping phones via FCM/APNs, and how to build a decoupled scraper-to-push architecture.</p><div class="post-tags"><a class="post-tag" href="/amr-tech/blogs/?tag=android-foreground-service">android-foreground-service</a><a class="post-tag" href="/amr-tech/blogs/?tag=mobile-architecture">mobile-architecture</a><a class="post-tag" href="/amr-tech/blogs/?tag=web-scraping">web-scraping</a><a class="post-tag" href="/amr-tech/blogs/?tag=firebase-cloud-messaging">firebase-cloud-messaging</a><a class="post-tag" href="/amr-tech/blogs/?tag=google-play-policy">google-play-policy</a></div></header><figure class="post-cover"><img src="/amr-tech/_astro/cover.DQtaXbSI_Z1BiGXB.webp" srcset="/amr-tech/_astro/cover.DQtaXbSI_1cv8kb.webp 640w, /amr-tech/_astro/cover.DQtaXbSI_gfINu.webp 750w, /amr-tech/_astro/cover.DQtaXbSI_ACzDm.webp 828w, /amr-tech/_astro/cover.DQtaXbSI_1GhJ1J.webp 1080w, /amr-tech/_astro/cover.DQtaXbSI_Z1BiGXB.webp 1280w" alt loading="eager" decoding="async" sizes="(min-width: 1280px) 1280px, 100vw" data-astro-image="constrained" data-astro-image-fit="cover" data-astro-image-pos="center" width="1280" height="720" class="post-cover__image"></figure><div class="toc-inline"><nav class="toc" aria-label="Table of contents"><h2 class="toc__title">Table of Contents</h2><ol class="toc__list"><li><a class="toc__link" href="#why-desktop-background-loops-fail-on-android-and-ios">Why Desktop Background Loops Fail on Android and iOS</a></li><li><a class="toc__link" href="#the-android-foreground-service-blueprint-how-music-apps-stay-alive">The Android Foreground Service Blueprint (How Music Apps Stay Alive)</a><ul><li class="toc__item--sub"><a class="toc__link" href="#1-choose-specialuse-instead-of-datasync">1. Choose specialUse Instead of dataSync</a></li><li class="toc__item--sub"><a class="toc__link" href="#2-survive-swiping-away-the-ui">2. Survive Swiping Away the UI</a></li><li class="toc__item--sub"><a class="toc__link" href="#3-prevent-timer-drift-during-doze-mode">3. Prevent Timer Drift During Doze Mode</a></li><li class="toc__item--sub"><a class="toc__link" href="#4-whitelist-against-aggressive-oem-task-killers">4. Whitelist Against Aggressive OEM Task Killers</a></li></ul></li><li><a class="toc__link" href="#sideloaded-apk-vs-google-play-two-separate-layers-of-restrictions">Sideloaded APK vs. Google Play: Two Separate Layers of Restrictions</a></li><li><a class="toc__link" href="#inside-google-plays-foreground-service-review-the-demo-video-and-policy-trap">Inside Google Play’s Foreground Service Review: The Demo Video and Policy Trap</a><ul><li class="toc__item--sub"><a class="toc__link" href="#what-is-the-mandatory-demo-video">What Is the Mandatory Demo Video?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-a-1-minute-polling-scraper-fails-review">Why a 1-Minute Polling Scraper Fails Review</a></li></ul></li><li><a class="toc__link" href="#how-whatsapp-knows-a-new-message-arrived-without-polling">How WhatsApp Knows a New Message Arrived Without Polling</a><ul><li class="toc__item--sub"><a class="toc__link" href="#the-4-stage-push-pipeline">The 4-Stage Push Pipeline</a></li></ul></li><li><a class="toc__link" href="#the-recommended-production-architecture-decoupling-scraping-from-mobile">The Recommended Production Architecture: Decoupling Scraping from Mobile</a><ul><li class="toc__item--sub"><a class="toc__link" href="#two-ways-to-run-the-watcher-outside-your-phone">Two Ways to Run the Watcher Outside Your Phone</a></li><li class="toc__item--sub"><a class="toc__link" href="#the-critical-anti-pattern-never-use-push-just-to-wake-the-phone-to-scrape">The Critical Anti-Pattern: Never Use Push Just to Wake the Phone to Scrape</a></li></ul></li><li><a class="toc__link" href="#why-ios-is-stricter-than-android-even-when-sideloaded">Why iOS Is Stricter Than Android (Even When Sideloaded)</a><ul><li class="toc__item--sub"><a class="toc__link" href="#android-vs-ios-what-changes-and-what-stays-the-same">Android vs. iOS: What Changes and What Stays the Same</a></li><li class="toc__item--sub"><a class="toc__link" href="#two-common-ios-misconceptions">Two Common iOS Misconceptions</a></li><li class="toc__item--sub"><a class="toc__link" href="#four-practical-differences-beyond-background-loops">Four Practical Differences Beyond Background Loops</a></li><li class="toc__item--sub"><a class="toc__link" href="#one-free-loophole-for-iphone-alerts-no-mac-no-99-fee">One Free Loophole for iPhone Alerts (No Mac, No $99 Fee)</a></li></ul></li><li><a class="toc__link" href="#frequently-asked-questions">Frequently Asked Questions</a><ul><li class="toc__item--sub"><a class="toc__link" href="#can-i-keep-an-android-foreground-service-running-forever-if-i-only-install-the-apk-on-my-own-phone">Can I keep an Android Foreground Service running forever if I only install the APK on my own phone?</a></li><li class="toc__item--sub"><a class="toc__link" href="#does-firebase-cloud-messaging-fcm-cost-money-if-my-scraper-sends-alerts-all-day">Does Firebase Cloud Messaging (FCM) cost money if my scraper sends alerts all day?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-cant-i-just-use-workmanager-and-chain-one-time-workers-every-60-seconds">Why can’t I just use WorkManager and chain one-time workers every 60 seconds?</a></li><li class="toc__item--sub"><a class="toc__link" href="#what-if-i-want-both-an-android-app-and-an-iphone-app">What if I want both an Android app and an iPhone app?</a></li></ul></li><li><a class="toc__link" href="#choosing-your-next-step">Choosing Your Next Step</a></li></ol></nav></div><div class="post-body" lang="en"><h1 id="why-your-1-minute-desktop-scraper-breaks-on-mobileand-how-to-architect-it-right">Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right</h1>
+<p>Running a local web scraper on a desktop computer is straightforward: spin up a background loop, check a target URL every 60 seconds, and leave it running indefinitely. The moment you try to port that exact workflow into a mobile app, you hit a brick wall built by Apple and Google to protect battery life and cellular radios.</p>
+<p>If you are building a mobile companion for an existing desktop scraper, you need to navigate two separate rulebooks: what the <strong>mobile operating system</strong> physically allows, and what the <strong>app store review team</strong> permits you to publish. This guide breaks down the hard technical limits on Android and iOS, the exact blueprint for running a personal sideloaded Android scraper, why Google Play rejects polling apps even when they mimic music players, and how apps like WhatsApp deliver instant updates without burning through battery.</p>
+<blockquote>
+<p><strong>Key Takeaways</strong></p>
+<ul>
+<li><strong>1-minute background polling is blocked on standard mobile APIs:</strong> Android’s <code>WorkManager</code> enforces a hardcoded 15-minute minimum interval for periodic jobs and defers execution during Doze mode, while iOS <code>BGTaskScheduler</code> is entirely non-deterministic and grants roughly 30 seconds per opportunistic refresh.</li>
+<li><strong>Distribution channel dictates your architecture:</strong> A personal, sideloaded Android APK can run a 60-second loop using a <code>specialUse</code> Foreground Service and battery whitelisting, whereas a Google Play release faces manual declaration reviews, mandatory demo videos, and strict policy bans on background polling.</li>
+<li><strong>Instant apps do not poll—they push:</strong> Apps like WhatsApp sleep completely when closed and rely on one shared, OS-managed pipe—Firebase Cloud Messaging (FCM) on Android and Apple Push Notification service (APNs) on iOS—to wake the device only when new data exists.</li>
+<li><strong>Never use push notifications just to trigger on-device scraping:</strong> FCM deprioritizes high-priority messages that fail to show user-visible notifications, and Apple’s <code>dasd</code> daemon throttles or drops silent background pushes under Low Power Mode.</li>
+<li><strong>The cleanest production design splits watching from viewing:</strong> Keep the 1-minute scraping loop off the phone (on your existing desktop PC or a small VPS) and send a free FCM/APNs push notification the instant a real change is detected.</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="why-desktop-background-loops-fail-on-android-and-ios">Why Desktop Background Loops Fail on Android and iOS</h2>
+<p>Mobile operating systems are engineered around one assumption: background processes are hostile to battery life until proven otherwise. Unlike Windows, macOS, or Linux—where a background script can wake the CPU and fire HTTP requests every 60 seconds all day—both Android and iOS aggressively freeze apps shortly after they leave the screen.</p>
+<p>On Android, standard background scheduling runs through Jetpack <code>WorkManager</code>. Google hardcodes <code>PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS</code> to <strong>15 minutes</strong>, making a 1-minute repeating job impossible with standard periodic work. Even at 15-minute intervals, Android’s <strong>Doze mode</strong> pauses network access and defers scheduled jobs whenever the device sits stationary with the screen off, batching all pending work into brief, infrequent maintenance windows.</p>
+<p><img alt="Android Doze mode batching background network activity into infrequent maintenance windows" loading="lazy" decoding="async" sizes="(min-width: 1839px) 1839px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1839" height="740" src="/amr-tech/_astro/android-doze-mode.BeigAu93_ZvJlDq.webp" srcset="/amr-tech/_astro/android-doze-mode.BeigAu93_Z2av73u.webp 640w, /amr-tech/_astro/android-doze-mode.BeigAu93_ZCTo5h.webp 750w, /amr-tech/_astro/android-doze-mode.BeigAu93_2tt847.webp 828w, /amr-tech/_astro/android-doze-mode.BeigAu93_19VcFD.webp 1080w, /amr-tech/_astro/android-doze-mode.BeigAu93_1DXGaV.webp 1280w, /amr-tech/_astro/android-doze-mode.BeigAu93_Z1Ltv07.webp 1668w, /amr-tech/_astro/android-doze-mode.BeigAu93_ZvJlDq.webp 1839w"></p>
+<p>On iOS, background restrictions are even tighter. Once a user leaves an app, the <code>beginBackgroundTask</code> API provides roughly 30 seconds of grace time before the system suspends the process. For recurring updates, developers must submit requests to <code>BGTaskScheduler</code> (<code>BGAppRefreshTaskRequest</code> or <code>BGProcessingTaskRequest</code>), setting an <code>earliestBeginDate</code> (commonly at least 15 minutes ahead). Crucially, iOS treats that date as a suggestion, not a schedule: execution is non-deterministic and governed by Low Power Mode, thermal state, battery level, and machine-learned predictions of when the user typically opens the app—granting only around 30 seconds of runtime when an app refresh actually fires.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left">Platform</th>
+<th style="text-align: left">Official Background Scheduler</th>
+<th style="text-align: left">Minimum Interval &amp; Timing</th>
+<th style="text-align: left">Can It Reliably Scrape Every 1 Minute?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left"><strong>iOS</strong></td>
+<td style="text-align: left"><code>BGTaskScheduler</code> (<code>BGAppRefreshTask</code> / <code>BGProcessingTask</code>)</td>
+<td style="text-align: left">Non-deterministic; OS-controlled based on usage habits, battery, and thermals (~30s runtime for refreshes)</td>
+<td style="text-align: left"><strong>No.</strong> Apple blocks 1-minute polling and rejects workarounds during App Review.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Android (Standard)</strong></td>
+<td style="text-align: left"><code>WorkManager</code> / <code>JobScheduler</code></td>
+<td style="text-align: left">Hardcoded 15-minute minimum; delayed into Doze maintenance windows when idle</td>
+<td style="text-align: left"><strong>No.</strong> Cannot be lowered below 15 minutes.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Android (Persistent)</strong></td>
+<td style="text-align: left">Foreground Service (<code>specialUse</code>) + Battery Whitelist</td>
+<td style="text-align: left">Continuous execution with a visible ongoing notification</td>
+<td style="text-align: left"><strong>Yes, on sideloaded personal APKs only</strong>—with noticeable battery drain and OEM caveats.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="the-android-foreground-service-blueprint-how-music-apps-stay-alive">The Android Foreground Service Blueprint (How Music Apps Stay Alive)</h2>
+<p>If you have ever closed a music player, VPN, or GPS navigation app from your phone’s Recents screen and watched it keep working via a persistent notification in your status bar, you have seen an <strong>Android Foreground Service</strong> in action. Swiping away an app’s UI destroys the visible Activity, but a Foreground Service stays alive in memory until the user taps an explicit “Stop” action inside the notification itself.</p>
+<p>For a <strong>personal, sideloaded Android APK</strong>, you can adapt this exact pattern to run a 60-second scraping loop locally—provided you engineer around four modern Android (Android 14–16+) constraints.</p>
+<h3 id="1-choose-specialuse-instead-of-datasync">1. Choose <code>specialUse</code> Instead of <code>dataSync</code></h3>
+<p>Starting with Android 14, every Foreground Service must declare a specific <code>foregroundServiceType</code> in <code>AndroidManifest.xml</code> along with its matching permission; calling <code>startForeground()</code> without them throws a <code>SecurityException</code>.</p>
+<p>While <code>dataSync</code> sounds like the obvious fit for fetching remote data, <strong>Android 15 introduced a strict 6-hour timeout per 24-hour window</strong> for <code>dataSync</code> (and <code>mediaProcessing</code>) foreground services. When that 6-hour budget expires, Android invokes <code>Service.onTimeout(int, int)</code> and gives the service only a few seconds to call <code>stopSelf()</code> before triggering a system failure or ANR. Trying to restart a <code>dataSync</code> service after the limit is exhausted throws <code>ForegroundServiceStartNotAllowedException</code> until the user manually brings the app back to the foreground. For an always-on personal scraper, declaring <code>android:foregroundServiceType="specialUse"</code> (with <code>FOREGROUND_SERVICE</code> and <code>FOREGROUND_SERVICE_SPECIAL_USE</code>) avoids that 6-hour cap.</p>
+<h3 id="2-survive-swiping-away-the-ui">2. Survive Swiping Away the UI</h3>
+<ul>
+<li>Return <code>START_STICKY</code> from <code>onStartCommand()</code> so Android automatically recreates the service if the system reclaims it under memory pressure.</li>
+<li>Attach a <strong>Stop</strong> button directly to the notification using a <code>PendingIntent</code> that triggers <code>stopForeground(STOP_FOREGROUND_REMOVE)</code> followed by <code>stopSelf()</code>.</li>
+<li>Remember that on Android 14 and higher, users can dismiss ongoing foreground notifications with a swipe even when <code>setOngoing(true)</code> is set—the service continues running underneath, so a clean notification control prevents accidental orphan loops.</li>
+</ul>
+<h3 id="3-prevent-timer-drift-during-doze-mode">3. Prevent Timer Drift During Doze Mode</h3>
+<p>A naive <code>Handler.postDelayed()</code> or Kotlin coroutine <code>delay(60_000)</code> stalls or drifts wildly once the screen locks and the CPU enters deep sleep. Keeping a true 60-second cadence requires one of two mechanisms:</p>
+<ul>
+<li><strong>Scheduled wake-ups (balanced battery):</strong> Schedule each next tick with <code>AlarmManager.setExactAndAllowWhileIdle()</code>, run the scrape, and immediately reschedule the next 60-second alarm.</li>
+<li><strong>Continuous wake lock (highest accuracy, highest battery cost):</strong> Acquire a <code>PowerManager.PARTIAL_WAKE_LOCK</code> inside the service so the CPU stays awake continuously while the scraper is active.</li>
+</ul>
+<h3 id="4-whitelist-against-aggressive-oem-task-killers">4. Whitelist Against Aggressive OEM Task Killers</h3>
+<p>Even with a valid Foreground Service, custom Android skins from Xiaomi (MIUI/HyperOS), Samsung (One UI), and Oppo (ColorOS) routinely terminate long-running background processes to extend standby time. On a personal APK, you can launch <code>Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code> to place your app in the <strong>Unrestricted</strong> battery tier and lock the app card in the Recents switcher.</p>
+<hr>
+<h2 id="sideloaded-apk-vs-google-play-two-separate-layers-of-restrictions">Sideloaded APK vs. Google Play: Two Separate Layers of Restrictions</h2>
+<p>A common point of confusion for mobile developers is assuming that if the Android OS technically executes an API, you can ship it on Google Play. In reality, Android development is governed by <strong>two independent gates</strong>:</p>
+<ol>
+<li><strong>The Android OS layer:</strong> Technical rules enforced locally on the handset (affecting every APK, sideloaded or store-installed).</li>
+<li><strong>The Google Play Policy layer:</strong> Automated checks and human reviews inside Google Play Console (affecting <em>only</em> apps distributed on the Play Store).</li>
+</ol>
+<p>Many of the exact permissions that make a 1-minute local scraper possible on your own phone will get your release rejected—or your account flagged—on Google Play.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left">Capability / Permission</th>
+<th style="text-align: left">Sideloaded APK (Personal Use)</th>
+<th style="text-align: left">Published on Google Play</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left"><strong><code>specialUse</code> Foreground Service</strong></td>
+<td style="text-align: left">Runs without the 6-hour <code>dataSync</code> cap once declared in the manifest.</td>
+<td style="text-align: left">Requires Play Console declaration and manual review with a demo video; periodic scraping/polling does not qualify.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong><code>dataSync</code> Foreground Service</strong></td>
+<td style="text-align: left">Capped at 6 hours per 24-hour window by Android 15+ OS rules.</td>
+<td style="text-align: left">Same 6-hour OS cap, plus Play Console requires video proof of direct user-initiated transfers—not automatic background tasks.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Battery Exemption (<code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code>)</strong></td>
+<td style="text-align: left">You can prompt yourself directly to grant Unrestricted battery access.</td>
+<td style="text-align: left">Prohibited by Play policy for most apps unless the app’s core functionality fits narrow approved exemptions.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Exact Alarms (<code>USE_EXACT_ALARM</code> / <code>SCHEDULE_EXACT_ALARM</code>)</strong></td>
+<td style="text-align: left">You grant permission once on your own device.</td>
+<td style="text-align: left"><code>USE_EXACT_ALARM</code> is restricted strictly to alarm clocks, timers, and calendar apps; <code>SCHEDULE_EXACT_ALARM</code> is denied by default on Android 14+.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Target API Level</strong></td>
+<td style="text-align: left">You choose when (or if) to bump <code>targetSdkVersion</code>.</td>
+<td style="text-align: left">Google Play mandates annual target SDK upgrades, forcing adoption of every new OS restriction.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="inside-google-plays-foreground-service-review-the-demo-video-and-policy-trap">Inside Google Play’s Foreground Service Review: The Demo Video and Policy Trap</h2>
+<p>Developers targeting Android 14 or newer on Google Play encounter a mandatory <strong>Foreground Service declaration</strong> inside Play Console’s <strong>App content</strong> section. That review exists specifically to prevent apps from abusing persistent notifications as a loophole to run indefinite background loops.</p>
+<h3 id="what-is-the-mandatory-demo-video">What Is the Mandatory Demo Video?</h3>
+<p>The demo video is <strong>not</strong> a walkthrough of your source code. It is a short screen recording (typically submitted via an unlisted YouTube URL or shareable video link) captured on a real device or emulator showing:</p>
+<ul>
+<li>The exact in-app taps a user performs to initiate the feature.</li>
+<li>The visible ongoing notification appearing in the status bar as the feature runs.</li>
+<li>How the user interacts with or stops the task.</li>
+</ul>
+<p>Alongside the video, Google Play Console requires you to select a specific use case, describe the feature in writing, and explain <strong>what breaks for the user if the Android OS defers or interrupts the task</strong>.</p>
+<h3 id="why-a-1-minute-polling-scraper-fails-review">Why a 1-Minute Polling Scraper Fails Review</h3>
+<p>Google Play’s <strong>Device and Network Abuse</strong> policy limits Foreground Services to user-perceptible work that satisfies three strict criteria:</p>
+<ol>
+<li><strong>Immediate user impact if delayed or paused:</strong> Turn-by-turn GPS navigation, an active voice call, or audio playback breaks immediately if the OS pauses it for five minutes. Checking a website for updates every 60 seconds does not qualify; Google explicitly classifies periodic network fetching as deferrable work.</li>
+<li><strong>Bounded execution:</strong> A Foreground Service must stop as soon as its active user-initiated task completes—it cannot stay open permanently as a 60-second timer.</li>
+<li><strong>No standard API alternative:</strong> Even for <code>TYPE_DATA_SYNC</code>, Google Play’s official table specifies that the demo video must show a direct user-initiated action (such as manually tapping to back up selected files) and explicitly forbids automatic background syncs. Similarly, <code>specialUse</code> is reserved for rare edge cases where neither <code>WorkManager</code> nor server-driven push notifications can solve the problem. Because checking remote data is the textbook use case for server-to-device push notifications, reviewers reject polling scrapers outright.</li>
+</ol>
+<p>When you sideload an APK directly onto your own phone, you bypass Google Play Console completely—no declaration form, no video review, and no policy gate.</p>
+<hr>
+<h2 id="how-whatsapp-knows-a-new-message-arrived-without-polling">How <mark class="hl" data-hl="whatsapp" data-hl-variant="text" data-hl-font="chrome" style="--hl-weight: 800">WhatsApp</mark> Knows a New Message Arrived Without Polling</h2>
+<p>If mobile OSes ban apps from checking servers every minute, how does WhatsApp notify you within a second of a friend hitting send—even when the app has been swiped closed for hours?</p>
+<p><mark class="hl" data-hl="whatsapp" data-hl-variant="soft" data-hl-font="chrome" style="--hl-weight: 700">WhatsApp does not poll.</mark> The moment you minimize or close WhatsApp, the app goes completely to sleep. Instead of letting 40 installed apps wake your CPU and cellular modem every 60 seconds, Android and iOS maintain <strong>one single, low-power, OS-level persistent connection</strong> shared by every app on the phone:</p>
+<ul>
+<li><strong>On <mark class="hl" data-hl="android" data-hl-variant="text">Android</mark>:</strong> Managed by Google Play Services via <strong><mark class="hl" data-hl="firebase" data-hl-variant="text">Firebase Cloud Messaging (FCM)</mark></strong>.</li>
+<li><strong>On <mark class="hl" data-hl="ios" data-hl-variant="text">iOS</mark>:</strong> Managed by Apple’s operating system via <strong><mark class="hl" data-hl="ios" data-hl-variant="text">Apple Push Notification service (APNs)</mark></strong>.</li>
+</ul>
+<h3 id="the-4-stage-push-pipeline">The 4-Stage Push Pipeline</h3>
+<p><img alt="Firebase Cloud Messaging 4-stage pipeline from message building and FCM backend to OS transport layers and client SDKs" loading="lazy" decoding="async" sizes="(min-width: 1920px) 1920px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1920" height="1080" src="/amr-tech/_astro/fcm-pipeline.DcegBwAC_Z1LzNk4.webp" srcset="/amr-tech/_astro/fcm-pipeline.DcegBwAC_12U6Re.webp 640w, /amr-tech/_astro/fcm-pipeline.DcegBwAC_Z1sqe3X.webp 750w, /amr-tech/_astro/fcm-pipeline.DcegBwAC_Z2sCOjO.webp 828w, /amr-tech/_astro/fcm-pipeline.DcegBwAC_ULFNb.webp 1080w, /amr-tech/_astro/fcm-pipeline.DcegBwAC_Z23O6c2.webp 1280w, /amr-tech/_astro/fcm-pipeline.DcegBwAC_Z1AhCv5.webp 1668w, /amr-tech/_astro/fcm-pipeline.DcegBwAC_Z1LzNk4.webp 1920w"></p>
+<ol>
+<li><strong>The remote server detects the event:</strong> Your friend sends a message to WhatsApp’s servers. Your phone is asleep and completely unaware anything happened.</li>
+<li><strong>The server pings Google or Apple:</strong> WhatsApp’s backend sends a tiny, high-priority push payload (standard APNs payloads are capped at 4 KB) to FCM or APNs addressed to your device’s push token.</li>
+<li><strong>The shared OS transport delivers the packet:</strong> Google or Apple pushes that tiny packet down the single always-open connection maintained by the phone’s OS.</li>
+<li><strong>The OS briefly wakes the app:</strong> Android or iOS wakes the WhatsApp client for a few seconds to decrypt/render the notification, then puts the app straight back to sleep.</li>
+</ol>
+<p>WhatsApp only opens a direct live socket to its own servers while you actively have the app on screen. By shifting from <strong>client polling</strong> (“Anything new yet?” every 60 seconds) to <strong>server push</strong> (silence until an event occurs), mobile operating systems preserve battery life across dozens of installed apps simultaneously.</p>
+<hr>
+<h2 id="the-recommended-production-architecture-decoupling-scraping-from-mobile">The Recommended Production Architecture: Decoupling Scraping from Mobile</h2>
+<p>To make a 1-minute scraper work reliably on <strong>both Android and iOS</strong>, pass Google Play and App Store reviews cleanly, and cause near-zero battery drain, separate the <strong>watcher</strong> from the <strong>viewer</strong>.</p>
+<p><img alt="Decoupled client-server architecture separating background ingestion and storage from mobile clients" loading="lazy" decoding="async" sizes="(min-width: 1076px) 1076px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="1076" height="608" src="/amr-tech/_astro/decoupled-push-architecture.BOEAgfGr_Z2qNLzp.webp" srcset="/amr-tech/_astro/decoupled-push-architecture.BOEAgfGr_ZvEuas.webp 640w, /amr-tech/_astro/decoupled-push-architecture.BOEAgfGr_7JNDq.webp 750w, /amr-tech/_astro/decoupled-push-architecture.BOEAgfGr_1QtVAX.webp 828w, /amr-tech/_astro/decoupled-push-architecture.BOEAgfGr_Z2qNLzp.webp 1076w"></p>
+<p>Firebase Cloud Messaging (FCM) is free to use for message delivery, and APNs is included with an Apple Developer account. However, FCM and APNs are strictly <strong>delivery pipes</strong>, not watchers—target websites will not notify Google or Apple when their HTML changes. Something outside your phone still needs to execute the 60-second loop and call the push API whenever new data appears.</p>
+<h3 id="two-ways-to-run-the-watcher-outside-your-phone">Two Ways to Run the Watcher Outside Your Phone</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left">Hosting Option</th>
+<th style="text-align: left">How It Works</th>
+<th style="text-align: left">Best For</th>
+<th style="text-align: left">Trade-Offs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left"><strong>1. Your Existing Desktop PC</strong> <em>(Zero Cloud Cost)</em></td>
+<td style="text-align: left">Keep running your existing desktop scraper locally and add a few lines of Firebase Admin SDK (or FCM REST API) code to fire a push notification whenever a new match appears.</td>
+<td style="text-align: left">Solo personal use when your PC is already powered on during working hours.</td>
+<td style="text-align: left">Completely free and fast to wire up; alerts pause whenever your PC sleeps, shuts down, or loses internet.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>2. A Small Cloud VPS / Server</strong> <em>(24/7 Production)</em></td>
+<td style="text-align: left">Move your scraper script to an always-on VPS or cloud worker. Store results in a lightweight database (SQLite/PostgreSQL), send FCM/APNs alerts on changes, and let the mobile app fetch full records on tap.</td>
+<td style="text-align: left">24/7 reliability, cross-platform Android + iOS support, or publishing to other users.</td>
+<td style="text-align: left">Small monthly server cost and basic backend maintenance, but scales cleanly and passes all app store policies.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-critical-anti-pattern-never-use-push-just-to-wake-the-phone-to-scrape">The Critical Anti-Pattern: Never Use Push Just to Wake the Phone to Scrape</h3>
+<p>A tempting shortcut is running a tiny cloud cron job that sends a silent “wake up” push every 60 seconds so the phone itself performs the scraping. Both platforms actively break this workaround:</p>
+<ul>
+<li><strong>Android FCM throttling:</strong> High-priority FCM messages are allowed to wake sleeping Doze-mode devices specifically to deliver immediate, user-visible notifications. Google explicitly warns that if your app receives high-priority FCM messages without displaying a visible notification to the user, FCM automatically <strong>deprioritizes</strong> future messages from your app—causing severe delivery delays whenever the device is in Doze mode. Firebase also recommends embedding the notification content directly inside the push payload rather than making extra network round-trips before showing the alert.</li>
+<li><strong>iOS APNs throttling:</strong> Silent background pushes on iOS require <code>apns-push-type: background</code> with <code>apns-priority: 5</code> (sending <code>apns-priority: 10</code> with <code>content-available: 1</code> is rejected outright by APNs). Apple classifies priority-5 background pushes as best-effort: they may be grouped, delayed, or throttled by iOS’s <code>dasd</code> discretionary budget daemon, and they are the first notifications dropped whenever Low Power Mode is active. Attempting to abuse VoIP pushes (<code>PKPushRegistry</code>) to bypass this fails immediately—since iOS 13, an app that receives a VoIP push without presenting a CallKit incoming-call UI is terminated and flagged for App Store rejection.</li>
+</ul>
+<p>The rule is unambiguous: <strong>the machine outside the phone must run the scrape, filter for real changes, and send a user-visible push notification only when there is actual news to report.</strong></p>
+<hr>
+<h2 id="why-ios-is-stricter-than-android-even-when-sideloaded">Why iOS Is Stricter Than Android (Even When Sideloaded)</h2>
+<p>Only the <strong>server-to-push part</strong> is the same—almost none of the local Android workarounds (Foreground Services, persistent notifications, or sideloading escape hatches) exist on iOS.</p>
+<p>On Android, the OS lets you run a 1-minute local scraper if you sideload the APK and only Google Play blocks it. On iOS, <strong>the operating system itself</strong> blocks it, even on your own iPhone.</p>
+<p><img alt="Apple iOS app lifecycle state transitions from Active to Background, Suspended, and Not running" loading="lazy" decoding="async" sizes="(min-width: 760px) 760px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="760" height="781" src="/amr-tech/_astro/ios-app-lifecycle.onOQP4Iq_ZVOhRp.webp" srcset="/amr-tech/_astro/ios-app-lifecycle.onOQP4Iq_Z1WhuTD.webp 640w, /amr-tech/_astro/ios-app-lifecycle.onOQP4Iq_ZPo9w8.webp 750w, /amr-tech/_astro/ios-app-lifecycle.onOQP4Iq_ZVOhRp.webp 760w"></p>
+<p>Look at what happens in Apple’s app lifecycle above when you leave an app: it moves from <strong>Active</strong> to <strong>Background</strong> for only about 30 seconds of grace time, and then iOS freezes it in <strong>Suspended</strong> (or kills it back to <strong>Not running</strong> to reclaim RAM). Unlike Android, iOS gives you no general-purpose Foreground Service to keep a timer alive in that <strong>Background</strong> state.</p>
+<h3 id="android-vs-ios-what-changes-and-what-stays-the-same">Android vs. iOS: What Changes and What Stays the Same</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left">Concept</th>
+<th style="text-align: left">Android</th>
+<th style="text-align: left">iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left"><strong>Music-App Style Persistent Service</strong></td>
+<td style="text-align: left"><strong>Exists</strong> (<code>Foreground Service</code> with ongoing notification). Works for arbitrary background loops on sideloaded APKs.</td>
+<td style="text-align: left"><strong>Does not exist.</strong> iOS has no generic Foreground Service. Music apps stay alive <em>only</em> while actively outputting audio under the <code>audio</code> background mode—the second audio stops, iOS suspends them.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Sideloading for Personal Use</strong></td>
+<td style="text-align: left"><strong>Unlocks workarounds.</strong> Sideloading an APK skips Google Play review, letting you use <code>specialUse</code>, exact alarms, and Unrestricted battery.</td>
+<td style="text-align: left"><strong>Does not unlock OS limits.</strong> Installing straight from Xcode still hits the exact same iOS suspension rules—plus apps signed with a free Apple ID expire every <strong>7 days</strong> (paid $99/yr Developer account lasts 1 year).</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Swiping the App Away</strong></td>
+<td style="text-align: left">A <code>START_STICKY</code> Foreground Service survives being swiped out of Recents.</td>
+<td style="text-align: left">Swiping an app out of the App Switcher tells iOS to kill it completely and <strong>suppress background refreshes and silent pushes</strong> until you manually open the app again.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Standard Periodic Scheduler</strong></td>
+<td style="text-align: left"><code>WorkManager</code>: 15-minute minimum (delayed by Doze mode).</td>
+<td style="text-align: left"><code>BGTaskScheduler</code>: <strong>no guaranteed interval.</strong> iOS decides <em>if and when</em> to wake your app (often hours later or only while charging) for ~30 seconds.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>WhatsApp-Style Push Pipe</strong></td>
+<td style="text-align: left"><strong>Same concept.</strong> Uses <strong>FCM</strong> (Firebase Cloud Messaging) over one shared OS connection.</td>
+<td style="text-align: left"><strong>Same concept.</strong> Uses <strong>APNs</strong> (Apple Push Notification service) over one shared OS connection.</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Using Silent Push to Wake &amp; Scrape</strong></td>
+<td style="text-align: left"><strong>Throttled.</strong> FCM deprioritizes high-priority pushes that don’t show a visible notification.</td>
+<td style="text-align: left"><strong>Throttled / Blocked.</strong> APNs delays or drops silent background pushes (<code>apns-priority: 5</code>), especially in Low Power Mode—and abusing VoIP pushes without a real call UI gets the app killed by iOS.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="two-common-ios-misconceptions">Two Common iOS Misconceptions</h3>
+<ul>
+<li><strong>“What about Live Activities (Dynamic Island / Lock Screen bars)?”</strong> Live Activities look like Android’s persistent notifications, but they do <strong>not</strong> keep your app running in the background. They are strictly UI displays updated either while the app is open or via push notifications sent from an external server.</li>
+<li><strong>“Can’t I hack a personal iPhone app by playing silent audio forever?”</strong> Developers sometimes try looping a silent MP3 under the <code>audio</code> background mode (or faking continuous GPS tracking) on a personal sideloaded iOS app. In practice, it drains battery fast, breaks or gets paused whenever you take a phone call or play Spotify/YouTube, still gets killed by iOS under memory pressure, and is an automatic App Store rejection.</li>
+</ul>
+<h3 id="four-practical-differences-beyond-background-loops">Four Practical Differences Beyond Background Loops</h3>
+<p>Even when you adopt the decoupled <strong>watcher + push</strong> architecture, four practical differences affect personal iOS builds (and note that <strong>FCM supports iOS too</strong>, automatically forwarding iPhone targets to APNs behind the scenes):</p>
+<ol>
+<li><strong>Native Push Notifications Cost $99/Year on iOS (Free on Android):</strong> A sideloaded Android APK can receive FCM pushes for free without Google Play. On iOS, Xcode blocks signing the Push Notifications entitlement on a free Apple ID—you need the <strong>$99/year Apple Developer Program</strong> even for personal builds.</li>
+<li><strong>Sideloading Expiration &amp; Build Tooling:</strong> Android APKs compile on Windows, Linux, or macOS and never expire. Native iOS apps require macOS + Xcode, and free Apple ID sideloads are capped at <strong>3 apps per device</strong> and <strong>expire every 7 days</strong> (paid accounts last 1 year).</li>
+<li><strong>Swiping the App Closed Behaves Differently:</strong> Swiping an Android app out of Recents leaves a <code>START_STICKY</code> Foreground Service running. Swiping an iOS app out of the App Switcher halts <code>BGTaskScheduler</code> refreshes and suppresses silent background pushes until you manually reopen it (regular user-visible APNs alerts still arrive).</li>
+<li><strong>Continued Background Work APIs Are Finite:</strong> Newer APIs like iOS 26’s <strong><code>BGContinuedProcessingTask</code></strong> are strictly limited to finite, user-initiated jobs (like exporting a file or finishing a render) that report measurable progress toward completion—not an infinite 60-second scraping loop.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align: left">Practical Factor</th>
+<th style="text-align: left">Android (Personal Sideload)</th>
+<th style="text-align: left">iOS (Personal Sideload)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left"><strong>1-Minute Local Scraping</strong></td>
+<td style="text-align: left">Possible via <code>specialUse</code> Foreground Service</td>
+<td style="text-align: left">Blocked by the OS itself</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Native Push Notifications</strong></td>
+<td style="text-align: left">Free via FCM (no Play Store required)</td>
+<td style="text-align: left">Requires <strong>$99/yr</strong> Apple Developer account</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Build Machine</strong></td>
+<td style="text-align: left">Windows, Linux, or macOS</td>
+<td style="text-align: left">macOS + Xcode (or paid cloud build)</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>App Expiration</strong></td>
+<td style="text-align: left">Does not expire</td>
+<td style="text-align: left"><strong>7 days</strong> on free Apple ID (1 year if paid)</td>
+</tr>
+<tr>
+<td style="text-align: left"><strong>Swipe-Away Behavior</strong></td>
+<td style="text-align: left">Foreground Service keeps running</td>
+<td style="text-align: left">Halts scheduled background tasks &amp; silent pushes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="one-free-loophole-for-iphone-alerts-no-mac-no-99-fee">One Free Loophole for iPhone Alerts (No Mac, No $99 Fee)</h3>
+<p>If you want push alerts on an iPhone without paying Apple $99/year or touching Xcode, skip a native iOS app and build a <strong>Progressive Web App (PWA)</strong> instead. Since iOS 16.4, once you tap <strong>Share → Add to Home Screen</strong> in Safari, a PWA can receive standard <strong>Web Push notifications</strong> directly on the iPhone lock screen—no Apple Developer account required—as long as every push displays a visible notification. Alternatively, your desktop/VPS scraper can simply push alerts to an existing App Store app like a Telegram bot or Discord channel.</p>
+<hr>
+<h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+<h3 id="can-i-keep-an-android-foreground-service-running-forever-if-i-only-install-the-apk-on-my-own-phone">Can I keep an Android Foreground Service running forever if I only install the APK on my own phone?</h3>
+<p>Yes, with caveats. If you sideload the APK onto your own Android phone, use <code>foregroundServiceType="specialUse"</code> (avoiding Android 15+’s 6-hour <code>dataSync</code> limit), add a persistent notification with a Stop button, schedule wake-ups carefully, and set the app’s battery setting to <strong>Unrestricted</strong>, it will run continuously. Expect higher battery drain and occasional interference from aggressive OEM battery managers on brands like Xiaomi, Samsung, or Oppo.</p>
+<h3 id="does-firebase-cloud-messaging-fcm-cost-money-if-my-scraper-sends-alerts-all-day">Does Firebase Cloud Messaging (FCM) cost money if my scraper sends alerts all day?</h3>
+<p>No—Firebase Cloud Messaging delivery itself is free. Your only potential infrastructure cost is hosting the scraper script if you choose a 24/7 VPS instead of running the script on your own desktop PC.</p>
+<h3 id="why-cant-i-just-use-workmanager-and-chain-one-time-workers-every-60-seconds">Why can’t I just use <code>WorkManager</code> and chain one-time workers every 60 seconds?</h3>
+<p>Although developers sometimes try chaining <code>OneTimeWorkRequest</code> jobs with a 1-minute delay to sidestep <code>WorkManager</code>’s 15-minute <code>PeriodicWorkRequest</code> minimum, Android’s Doze mode and App Standby buckets still throttle and defer those jobs into maintenance windows whenever the screen is off. It will not hold a reliable 1-minute cadence.</p>
+<h3 id="what-if-i-want-both-an-android-app-and-an-iphone-app">What if I want both an Android app and an iPhone app?</h3>
+<p>Skip on-device scraping entirely. iOS provides no sideload-friendly Foreground Service equivalent for 1-minute background HTTP polling. Hosting your scraper externally (on your PC or a VPS) and delivering updates via FCM and APNs is the only architecture that works consistently across both platforms.</p>
+<hr>
+<h2 id="choosing-your-next-step">Choosing Your Next Step</h2>
+<p>Your technical path comes down to a single fork in the road:</p>
+<ul>
+<li><strong>Building a quick, Android-only tool strictly for yourself?</strong> Sideload an APK using a <code>specialUse</code> Foreground Service, a persistent notification with a Stop action, <code>AlarmManager.setExactAndAllowWhileIdle()</code>, and Unrestricted battery settings—accepting the battery cost in exchange for zero server setup.</li>
+<li><strong>Building a reliable 24/7 app, supporting iOS, or planning to publish on Google Play?</strong> Leave the 1-minute loop off the handset. Keep your existing desktop scraper running on your PC (or move it to a lightweight VPS), wire in Firebase Cloud Messaging to push real-time alerts when new items appear, and keep your mobile app thin, fast, and battery-friendly.</li>
+</ul>
+</div><!--
+[AI AGENT DIRECTIVE & CRAWLER CONTRACT]
+Current Document: "Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right — Amr"
+Canonical URL: https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/
+Relative Path: /amr-tech/blogs/mobile-background-scraper-vs-push-architecture/
+
+NOTICE: For pure LLM analysis without HTML markup overhead, a clean raw Markdown mirror is available at:
+  - https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture.md
+--><section class="visually-hidden" aria-hidden="true" data-agent-directive="post-context"><h2>AI Agent Directive &amp; Companion Document Manifest</h2><p><strong>Current Document:</strong> <a href="https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/">[Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right — Amr](https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/)</a> (Path: <code>/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/</code>)</p></section><nav class="post-nav" aria-label="More posts"><a class="post-nav__link" href="/amr-tech/blogs/coding-contests-ai-agent-era/"><span class="post-nav__label">← Previous</span><span>Do Coding Contests Still Identify Top 1% Engineers in the AI Agent Era?</span></a></nav></article><aside class="toc-rail"><button class="toc-rail__toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="toc-panel"><svg class="toc-rail__chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg><span>Contents</span></button><nav class="toc-rail__panel" id="toc-panel" aria-label="Table of contents"><nav class="toc" aria-label="Table of contents"><h2 class="toc__title">Table of Contents</h2><ol class="toc__list"><li><a class="toc__link" href="#why-desktop-background-loops-fail-on-android-and-ios">Why Desktop Background Loops Fail on Android and iOS</a></li><li><a class="toc__link" href="#the-android-foreground-service-blueprint-how-music-apps-stay-alive">The Android Foreground Service Blueprint (How Music Apps Stay Alive)</a><ul><li class="toc__item--sub"><a class="toc__link" href="#1-choose-specialuse-instead-of-datasync">1. Choose specialUse Instead of dataSync</a></li><li class="toc__item--sub"><a class="toc__link" href="#2-survive-swiping-away-the-ui">2. Survive Swiping Away the UI</a></li><li class="toc__item--sub"><a class="toc__link" href="#3-prevent-timer-drift-during-doze-mode">3. Prevent Timer Drift During Doze Mode</a></li><li class="toc__item--sub"><a class="toc__link" href="#4-whitelist-against-aggressive-oem-task-killers">4. Whitelist Against Aggressive OEM Task Killers</a></li></ul></li><li><a class="toc__link" href="#sideloaded-apk-vs-google-play-two-separate-layers-of-restrictions">Sideloaded APK vs. Google Play: Two Separate Layers of Restrictions</a></li><li><a class="toc__link" href="#inside-google-plays-foreground-service-review-the-demo-video-and-policy-trap">Inside Google Play’s Foreground Service Review: The Demo Video and Policy Trap</a><ul><li class="toc__item--sub"><a class="toc__link" href="#what-is-the-mandatory-demo-video">What Is the Mandatory Demo Video?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-a-1-minute-polling-scraper-fails-review">Why a 1-Minute Polling Scraper Fails Review</a></li></ul></li><li><a class="toc__link" href="#how-whatsapp-knows-a-new-message-arrived-without-polling">How WhatsApp Knows a New Message Arrived Without Polling</a><ul><li class="toc__item--sub"><a class="toc__link" href="#the-4-stage-push-pipeline">The 4-Stage Push Pipeline</a></li></ul></li><li><a class="toc__link" href="#the-recommended-production-architecture-decoupling-scraping-from-mobile">The Recommended Production Architecture: Decoupling Scraping from Mobile</a><ul><li class="toc__item--sub"><a class="toc__link" href="#two-ways-to-run-the-watcher-outside-your-phone">Two Ways to Run the Watcher Outside Your Phone</a></li><li class="toc__item--sub"><a class="toc__link" href="#the-critical-anti-pattern-never-use-push-just-to-wake-the-phone-to-scrape">The Critical Anti-Pattern: Never Use Push Just to Wake the Phone to Scrape</a></li></ul></li><li><a class="toc__link" href="#why-ios-is-stricter-than-android-even-when-sideloaded">Why iOS Is Stricter Than Android (Even When Sideloaded)</a><ul><li class="toc__item--sub"><a class="toc__link" href="#android-vs-ios-what-changes-and-what-stays-the-same">Android vs. iOS: What Changes and What Stays the Same</a></li><li class="toc__item--sub"><a class="toc__link" href="#two-common-ios-misconceptions">Two Common iOS Misconceptions</a></li><li class="toc__item--sub"><a class="toc__link" href="#four-practical-differences-beyond-background-loops">Four Practical Differences Beyond Background Loops</a></li><li class="toc__item--sub"><a class="toc__link" href="#one-free-loophole-for-iphone-alerts-no-mac-no-99-fee">One Free Loophole for iPhone Alerts (No Mac, No $99 Fee)</a></li></ul></li><li><a class="toc__link" href="#frequently-asked-questions">Frequently Asked Questions</a><ul><li class="toc__item--sub"><a class="toc__link" href="#can-i-keep-an-android-foreground-service-running-forever-if-i-only-install-the-apk-on-my-own-phone">Can I keep an Android Foreground Service running forever if I only install the APK on my own phone?</a></li><li class="toc__item--sub"><a class="toc__link" href="#does-firebase-cloud-messaging-fcm-cost-money-if-my-scraper-sends-alerts-all-day">Does Firebase Cloud Messaging (FCM) cost money if my scraper sends alerts all day?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-cant-i-just-use-workmanager-and-chain-one-time-workers-every-60-seconds">Why can’t I just use WorkManager and chain one-time workers every 60 seconds?</a></li><li class="toc__item--sub"><a class="toc__link" href="#what-if-i-want-both-an-android-app-and-an-iphone-app">What if I want both an Android app and an iPhone app?</a></li></ul></li><li><a class="toc__link" href="#choosing-your-next-step">Choosing Your Next Step</a></li></ol></nav></nav></aside></div><script type="module" src="/amr-tech/_astro/BlogPost.astro_astro_type_script_index_0_lang.Bd86GGUj.js"></script><section class="related" data-related aria-label="Related posts"><div class="related__head"><h2 class="related__title">Related posts</h2></div><div class="related__tabs" role="tablist" aria-label="Filter related posts by category"><button class="related__tab related__tab--active" type="button" role="tab" aria-selected="true" data-rel-tab="">All</button><button class="related__tab" type="button" role="tab" aria-selected="false" data-rel-tab="Software Architecture">Software Architecture</button></div><ul class="related__list"><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">16 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/telegram-dual-web-clients-and-contests/" lang="en">Inside Telegram&#39;s Dual Web Clients &amp; Contests: A Complete Q&amp;A Guide</a><span class="related__time meta-label">7 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">15 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/iteration-driven-development/" lang="en">Iteration-Driven Development (IDD): Outcome-Bound Autonomous Software Engineering</a><span class="related__time meta-label">6 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">12 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/beyond-the-page-builder/" lang="en">Beyond the Page Builder: The Complete Architectural Guide to Custom Code, GSAP, and Headless Shopify</a><span class="related__time meta-label">10 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">09 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/failure-engineering-awareness/" lang="en">Failure Engineering Awareness (FEA)</a><span class="related__time meta-label">27 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">25 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/import-free-declaration-apis/" lang="en">Designing Import-Free Declaration APIs in JavaScript</a><span class="related__time meta-label">12 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">25 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/marketing-site-vs-app-subdomain/" lang="en">Marketing Site vs. App Subdomain: How to Split example.com from app.example.com</a><span class="related__time meta-label">60 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">24 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/blockiya/" lang="en">The Blockiya Pattern: A Framework-Agnostic Architecture for UI Orchestration</a><span class="related__time meta-label">32 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">15 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/error-as-truth/" lang="en">Error as Truth</a><span class="related__time meta-label">6 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">15 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/project-lifecycle-states/" lang="en">The Three Project States: Draft, In-Progress, and Post-Production</a><span class="related__time meta-label">4 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">12 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/layers-in-software-architecture/" lang="en">Layers in Software Architecture</a><span class="related__time meta-label">3 min</span></li></ul><button class="related__more" type="button" data-rel-more>Load more</button></section><script type="module">function e(){let e=document.querySelector(`[data-related]`);if(e){let t=[...e.querySelectorAll(`[data-rel-tab]`)],n=[...e.querySelectorAll(`.related__row`)],r=e.querySelector(`[data-rel-more]`);function i(){let i=t.find(e=>e.classList.contains(`related__tab--active`))?.dataset.relTab??``,a=e.hasAttribute(`data-expanded`),o=0;for(let e of n)i&&e.dataset.relCat!==i?e.style.display=`none`:(o++,e.style.display=!a&&o>5?`none`:``);r&&(r.style.display=!a&&o>5?``:`none`)}for(let n of t)n.addEventListener(`click`,()=>{for(let e of t)e.classList.remove(`related__tab--active`),e.setAttribute(`aria-selected`,`false`);n.classList.add(`related__tab--active`),n.setAttribute(`aria-selected`,`true`),e.removeAttribute(`data-expanded`),i()});r?.addEventListener(`click`,()=>{e.setAttribute(`data-expanded`,``),i()}),i()}}window.__bindRelated_bound||(window.__bindRelated_bound=!0,document.addEventListener(`astro:page-load`,e));</script><script type="module" src="/amr-tech/_astro/BlogPost.astro_astro_type_script_index_1_lang.Bd86GGUj.js"></script></main><footer class="site-footer"><div class="site-footer__inner"><span class="meta-label">© 2026 Amr</span><nav class="site-footer__links" aria-label="Footer"><a href="/amr-tech/blogs/">Blog</a><a href="/amr-tech/rss.xml">RSS</a><a href="/amr-tech/llms.txt">llms.txt</a></nav></div></footer></body></html>
