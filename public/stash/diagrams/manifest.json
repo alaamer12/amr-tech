@@ -247,6 +247,54 @@
     "srcFile": "src/content/blogs/marketing-site-vs-app-subdomain/v1.md",
     "diagramIndex": 16
   },
+  "diagram-2fcad62c88a8868d": {
+    "hash": "2fcad62c88a8868d",
+    "type": "flowchart",
+    "width": 1007,
+    "height": 1426,
+    "srcFile": "src/content/blogs/mobile-brownfield-multi-runtime-architecture/brownfield-decision-guide-and-anti-patterns.md",
+    "diagramIndex": 1
+  },
+  "diagram-1a83abcceaef43d8": {
+    "hash": "1a83abcceaef43d8",
+    "type": "flowchart",
+    "width": 1271,
+    "height": 230,
+    "srcFile": "src/content/blogs/mobile-brownfield-multi-runtime-architecture/concurrency-gpu-animations-and-rendering.md",
+    "diagramIndex": 1
+  },
+  "diagram-60255ccfacd141d3": {
+    "hash": "60255ccfacd141d3",
+    "type": "flowchart",
+    "width": 1259,
+    "height": 378,
+    "srcFile": "src/content/blogs/mobile-brownfield-multi-runtime-architecture/host-guest-mechanics-and-lifecycle.md",
+    "diagramIndex": 1
+  },
+  "diagram-54cd0ac252d9a4f6": {
+    "hash": "54cd0ac252d9a4f6",
+    "type": "flowchart",
+    "width": 535,
+    "height": 683,
+    "srcFile": "src/content/blogs/mobile-brownfield-multi-runtime-architecture/index.md",
+    "diagramIndex": 1
+  },
+  "diagram-6c6d44dfa56edaf2": {
+    "hash": "6c6d44dfa56edaf2",
+    "type": "flowchart",
+    "width": 714,
+    "height": 311,
+    "srcFile": "src/content/blogs/mobile-brownfield-multi-runtime-architecture/native-engines-memory-ceilings-and-process-isolation.md",
+    "diagramIndex": 1
+  },
+  "diagram-b847bd2329140bce": {
+    "hash": "b847bd2329140bce",
+    "type": "sequence",
+    "width": 1202,
+    "height": 585,
+    "srcFile": "src/content/blogs/mobile-brownfield-multi-runtime-architecture/ui-trees-state-and-styling-bridges.md",
+    "diagramIndex": 1
+  },
   "diagram-5e3dcf2b8ff53046": {
     "hash": "5e3dcf2b8ff53046",
     "type": "flowchart",

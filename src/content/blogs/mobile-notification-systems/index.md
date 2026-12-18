@@ -112,6 +112,14 @@ In modern mobile engineering, **your application never owns the screen, the lock
 
 ---
 
+## Downloadable Reference Guides (PDF)
+
+[All You Need to Know About Android](/media/blogs/mobile-notification-systems/all-you-need-to-know-about-android.pdf)
+
+[All You Need to Know About iOS](/media/blogs/mobile-notification-systems/all-you-need-to-know-about-ios.pdf)
+
+---
+
 ## Sources & Primary References
 
 - [About Notifications — Android Developers](https://developer.android.com/develop/ui/compose/notifications)
