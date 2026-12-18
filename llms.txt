@@ -9,6 +9,7 @@
 
 ## Posts & Document Collections
 
+- [Ionic vs. React Native vs. Rust Dioxus: Does Changing the Language Actually Fix WebView Performance?](https://alaamer12.github.io/amr-tech/blogs/ionic-react-native-dioxus-webview-performance/): v1, 2026-12-18, Software Architecture
 - [Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right](https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/): v1, 2026-12-17, Software Architecture
 - [Do Coding Contests Still Identify Top 1% Engineers in the AI Agent Era?](https://alaamer12.github.io/amr-tech/blogs/coding-contests-ai-agent-era/): v1, 2026-12-16, Software Engineering
 - [Inside Telegram's Dual Web Clients & Contests: A Complete Q&A Guide](https://alaamer12.github.io/amr-tech/blogs/telegram-dual-web-clients-and-contests/): v1, 2026-12-16, Software Architecture

@@ -63,6 +63,22 @@
     "srcFile": "src/content/blogs/import-free-declaration-apis/index.md",
     "diagramIndex": 2
   },
+  "diagram-89db157d008d4289": {
+    "hash": "89db157d008d4289",
+    "type": "xychart",
+    "width": 700,
+    "height": 500,
+    "srcFile": "src/content/blogs/ionic-react-native-dioxus-webview-performance.md",
+    "diagramIndex": 1
+  },
+  "diagram-e2883b8ba1a9dcee": {
+    "hash": "e2883b8ba1a9dcee",
+    "type": "flowchart",
+    "width": 1446,
+    "height": 64,
+    "srcFile": "src/content/blogs/ionic-react-native-dioxus-webview-performance.md",
+    "diagramIndex": 2
+  },
   "diagram-9b8199718819cf81": {
     "hash": "9b8199718819cf81",
     "type": "flowchart",
