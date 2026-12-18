@@ -9,3 +9,5 @@ another problem, which is for some reason the images always placed on left, they
 
 i need you to update the new blog with the pdfs, 
 
+---
+we need to update or /archieture display, to also ask a question about "the units of the system" for example, a website like Claude AI if they want to create a dashboard, they have starting units of "k" which means thousands, because they work with tokens, and the pricing of the models is based on "millions" tokens, so big numbers like Billion or trillions or even numbers i dont know their names would be thier "system measuring units" so the agent needs to know about the system measuring units

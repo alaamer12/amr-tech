@@ -8,6 +8,7 @@
     "dev": "node scripts/stash-diagrams.mjs && astro dev",
     "stash": "node scripts/stash-diagrams.mjs",
     "check:diagrams": "node scripts/check-diagrams.mjs",
+    "test:e2e": "node scripts/e2e-links.mjs",
     "resolve": "node scripts/resolve-assets.mjs",
     "build": "bun run stash && bun run resolve && astro build && bun run emit-mirrors && pagefind --site dist --force-language en",
     "build:ci": "bun run stash && astro build && bun run emit-mirrors && pagefind --site dist --force-language en",

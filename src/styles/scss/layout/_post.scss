@@ -189,6 +189,13 @@
   @include m.mono-label;
 }
 
+// Center images inside post body
+.post-body img,
+.post-body figure > img {
+  display: block;
+  margin-inline: auto;
+}
+
 // Download Button for Images and Diagrams
 .img-download-wrapper {
   position: relative;

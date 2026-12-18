@@ -5,8 +5,12 @@ import path from 'node:path';
 const BLOGS_DIR = path.resolve(process.cwd(), 'src/content/blogs');
 
 let index = null;
+let indexTime = 0;
+const CACHE_TTL_MS = 2000;
+
 function scan() {
-  if (index) return index;
+  const now = Date.now();
+  if (index && now - indexTime < CACHE_TTL_MS) return index;
   const ids = new Set();
   const treeSlugs = new Set();
   const walk = (dir, rel) => {
@@ -33,6 +37,7 @@ function scan() {
     if (k) versionTreeKeys.add(k[1]);
   }
   index = { ids, treeSlugs, versionTreeKeys, latestOf };
+  indexTime = now;
   return index;
 }
 
