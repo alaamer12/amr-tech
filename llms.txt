@@ -9,6 +9,22 @@
 
 ## Posts & Document Collections
 
+- [Mobile Brownfield & Multi-Runtime Architecture: Inside Super Apps, Hybrid Engines & Native Boundaries](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/): v1, 2026-12-18, Software Architecture
+  - [Host-vs-Guest Mechanics: Packaging, Bootstrap, Shutdown, OS Identity & Background Execution](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/host-guest-mechanics-and-lifecycle/)
+  - [Cross-Runtime UI Trees, Shared State Sync & Unified Styling](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/ui-trees-state-and-styling-bridges/)
+  - [Threads, Concurrency Myths, GPU Composition & Cross-Boundary Animations](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/concurrency-gpu-animations-and-rendering/)
+  - [Native Engines (C++, Rust, Go), Android Memory Ceilings, Crash Isolation & Process Lifecycles](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/native-engines-memory-ceilings-and-process-isolation/)
+  - [3+ Runtimes in Production: Super Apps, "Runtime Matryoshka" & WebView Realities](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/multi-runtime-super-apps-and-webview-traps/)
+  - [The Million-Dollar Question: Why Teams Choose Brownfield, Framework Trade-Offs & The Airbnb-to-Shopify Arc](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/framework-matrix-and-brownfield-economics/)
+  - [Production Decision Matrix, Failure Modes & Migration Playbook](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/brownfield-decision-guide-and-anti-patterns/)
+- [Mobile Notification Systems & OS Boundaries: The Complete Android vs. iOS Architectural Guide](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/): v1, 2026-12-18, Software Architecture
+  - [Notification Anatomy, Templates, Action Limits, Media & Lock-Screen Wake Controls](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/anatomy-templates-and-media/)
+  - [Live Surfaces, Chat Bubbles, Overlays, Bullet Notifications, PiP & Multi-Window](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/live-surfaces-windows-and-overlays/)
+  - [OS Shell Entry Points: App Shortcuts, System Settings Slots, Quick Tiles, Widgets & Deep Linking](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/system-entry-points-and-linking/)
+  - [Privilege Hierarchy, OEM Divergence, Battery Killers & Root Security](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/privilege-hierarchy-oems-and-root/)
+  - [OTP Auto-Fill Security Pipelines & Cross-Version Compatibility Engineering](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/otp-security-and-version-compatibility/)
+  - [The Complete Reference: Android vs. iOS Hard Limits, Quotas & Deprecated APIs](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/hard-limits-and-deprecation-reference/)
+  - [Personal Sideloaded APKs vs. Google Play Store Policies: The Complete Matrix](https://alaamer12.github.io/amr-tech/blogs/mobile-notification-systems/sideloading-vs-google-play-policies/)
 - [Ionic vs. React Native vs. Rust Dioxus: Does Changing the Language Actually Fix WebView Performance?](https://alaamer12.github.io/amr-tech/blogs/ionic-react-native-dioxus-webview-performance/): v1, 2026-12-18, Software Architecture
 - [Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right](https://alaamer12.github.io/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/): v1, 2026-12-17, Software Architecture
 - [Do Coding Contests Still Identify Top 1% Engineers in the AI Agent Era?](https://alaamer12.github.io/amr-tech/blogs/coding-contests-ai-agent-era/): v1, 2026-12-16, Software Engineering
