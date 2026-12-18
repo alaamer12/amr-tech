@@ -100,7 +100,7 @@ The path split keeps everything same-origin, which is exactly the problem: your 
 
 ### DNS
 
-```dns
+```plaintext
 ;; Root domain — marketing
 example.com.        IN  A      192.0.2.10        ; hosting target
 www.example.com.    IN  CNAME  example.com.

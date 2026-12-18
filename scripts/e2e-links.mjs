@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import { buildMirrorRouteMap } from '../src/lib/md-mirrors.mjs';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const BASE = '/amr-tech';
@@ -21,6 +22,14 @@ const MIME_TYPES = {
   '.json': 'application/json',
   '.woff2': 'font/woff2',
 };
+
+function parseUrlArg() {
+  const arg = process.argv.find((a) => a.startsWith('--url='));
+  if (arg) return arg.slice('--url='.length).replace(/\/$/, '');
+  const idx = process.argv.indexOf('--url');
+  if (idx !== -1 && process.argv[idx + 1]) return process.argv[idx + 1].replace(/\/$/, '');
+  return null;
+}
 
 function startStaticServer() {
   return new Promise((resolve) => {
@@ -96,26 +105,61 @@ function extractInternalLinks(html, pageUrlPath) {
 }
 
 async function main() {
-  if (!fs.existsSync(DIST_DIR)) {
-    console.error('dist/ not found. Run `bun run build` first.');
-    process.exit(1);
+  const liveOrigin = parseUrlArg();
+  let server = null;
+  let origin = liveOrigin;
+
+  if (!origin) {
+    if (!fs.existsSync(DIST_DIR)) {
+      console.error('dist/ not found. Run `bun run build` first, or pass --url=http://localhost:4321.');
+      process.exit(1);
+    }
+    const started = await startStaticServer();
+    server = started.server;
+    origin = started.origin;
   }
 
-  const { server, origin } = await startStaticServer();
   try {
-    const htmlFiles = collectHtmlFiles(DIST_DIR);
-    // Map targetUrl -> Set<sourcePage>
+    // Map targetUrl -> Set<source>
     const urlSources = new Map();
+    const addTarget = (target, source) => {
+      if (!urlSources.has(target)) urlSources.set(target, new Set());
+      urlSources.get(target).add(source);
+    };
 
-    for (const file of htmlFiles) {
-      const rel = path.relative(DIST_DIR, file).replace(/\\/g, '/');
-      if (rel === '404.html') continue;
-      const pageUrlPath = `${BASE}/${rel.replace(/index\.html$/, '')}`;
-      const html = fs.readFileSync(file, 'utf8');
+    // 1. Every raw .md mirror route expected by the site
+    const mirrorMap = await buildMirrorRouteMap(BASE);
+    for (const mirrorPath of mirrorMap.keys()) {
+      addTarget(mirrorPath, 'md-mirror-manifest');
+    }
 
-      for (const target of extractInternalLinks(html, pageUrlPath)) {
-        if (!urlSources.has(target)) urlSources.set(target, new Set());
-        urlSources.get(target).add(pageUrlPath);
+    // 2. Core site endpoints
+    for (const core of [`${BASE}/blogs/`, `${BASE}/llms.txt`, `${BASE}/rss.xml`, `${BASE}/robots.txt`]) {
+      addTarget(core, 'core-routes');
+    }
+
+    // 3. Crawl every HTML page from dist/ (if built) and check all internal links
+    let htmlPageCount = 0;
+    if (fs.existsSync(DIST_DIR)) {
+      const htmlFiles = collectHtmlFiles(DIST_DIR);
+      htmlPageCount = htmlFiles.length;
+      for (const file of htmlFiles) {
+        const rel = path.relative(DIST_DIR, file).replace(/\\/g, '/');
+        if (rel === '404.html') continue;
+        const pageUrlPath = `${BASE}/${rel.replace(/index\.html$/, '')}`;
+        addTarget(pageUrlPath, 'dist-page');
+        // Also verify non-trailing-slash variant (e.g. /amr-tech/blogs/.../page) does not 404
+        if (pageUrlPath.endsWith('/') && pageUrlPath !== `${BASE}/`) {
+          addTarget(pageUrlPath.slice(0, -1), 'no-trailing-slash-variant');
+        }
+        const html = fs.readFileSync(file, 'utf8');
+        for (const target of extractInternalLinks(html, pageUrlPath)) {
+          if (target.endsWith('.md') && target.startsWith(`${BASE}/blogs/`)) {
+            addTarget(`UNREWRITTEN:${target}`, pageUrlPath);
+          } else {
+            addTarget(target, pageUrlPath);
+          }
+        }
       }
     }
 
@@ -123,15 +167,20 @@ async function main() {
     const targets = [...urlSources.keys()];
 
     for (const target of targets) {
-      if (target.endsWith('.md') && target.startsWith(`${BASE}/blogs/`)) {
+      if (target.startsWith('UNREWRITTEN:')) {
         broken.push({
           status: 'UNREWRITTEN_MD_LINK',
-          target,
+          target: target.slice('UNREWRITTEN:'.length),
           sources: [...urlSources.get(target)].slice(0, 3),
         });
         continue;
       }
-      const res = await fetch(`${origin}${target}`);
+
+      const encodedPath = target
+        .split('/')
+        .map((seg) => encodeURIComponent(decodeURIComponent(seg)))
+        .join('/');
+      const res = await fetch(`${origin}${encodedPath}`);
       if (res.status !== 200) {
         broken.push({
           status: res.status,
@@ -142,19 +191,24 @@ async function main() {
     }
 
     if (broken.length > 0) {
-      console.error(`\n[e2e-links] FAIL: ${broken.length} broken internal URL(s) out of ${targets.length} checked:\n`);
-      for (const item of broken) {
+      console.error(`\n[e2e-links] FAIL (${origin}): ${broken.length} broken URL(s) out of ${targets.length} checked:\n`);
+      for (const item of broken.slice(0, 20)) {
         console.error(`  ${item.status} ${item.target}`);
         for (const src of item.sources) {
-          console.error(`      <- linked from ${src}`);
+          console.error(`      <- ${src}`);
         }
+      }
+      if (broken.length > 20) {
+        console.error(`  ... and ${broken.length - 20} more.`);
       }
       process.exitCode = 1;
     } else {
-      console.log(`[e2e-links] PASS: all ${targets.length} internal URLs returned 200 OK across ${htmlFiles.length} HTML pages.`);
+      console.log(
+        `[e2e-links] PASS (${origin}): all ${targets.length} URLs (HTML routes, internal links, and ${mirrorMap.size} .md mirrors across ${htmlPageCount} pages) returned 200 OK.`,
+      );
     }
   } finally {
-    server.close();
+    if (server) server.close();
   }
 }
 

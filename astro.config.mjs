@@ -34,9 +34,30 @@ const STUBS = noindexStubs();
 
 export default defineConfig({
   site: 'https://alaamer12.github.io',
-  base: SITE_BASE,
-  trailingSlash: 'always',
+  base: `${SITE_BASE}/`,
+  trailingSlash: 'ignore',
   integrations: [
+    {
+      name: 'amr-dev-root-redirect',
+      hooks: {
+        'astro:server:setup': ({ server }) => {
+          const httpServer = server.httpServer;
+          if (!httpServer) return;
+          const origListeners = httpServer.listeners('request');
+          httpServer.removeAllListeners('request');
+          httpServer.on('request', (req, res) => {
+            const pathOnly = (req.url || '/').split('?')[0];
+            if ((req.method === 'GET' || req.method === 'HEAD') && (pathOnly === '/' || pathOnly === '')) {
+              res.statusCode = 302;
+              res.setHeader('Location', `${SITE_BASE}/blogs/`);
+              res.end();
+              return;
+            }
+            for (const fn of origListeners) fn.call(httpServer, req, res);
+          });
+        },
+      },
+    },
     sitemap({
       filter: (page) => {
         if (page.endsWith('.md')) return false;
