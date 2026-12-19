@@ -69,6 +69,12 @@ Every chapter below owns one distinct architectural domain with zero overlap:
 
 ---
 
+Prefer reading offline or saving a copy? Download the full guide as a single PDF:
+
+[Mobile Brownfield & Multi-Runtime Architecture (PDF)](/media/blogs/mobile-brownfield-multi-runtime-architecture/mobile-brownfield-multi-runtime-architecture.pdf)
+
+---
+
 ## Sources & Primary References
 
 - [Analysis of the Facebook.app for iOS — Timac (`blog.timac.org`)](https://blog.timac.org/2017/0410-analysis-of-the-facebook-app-for-ios-v-87-0/)
