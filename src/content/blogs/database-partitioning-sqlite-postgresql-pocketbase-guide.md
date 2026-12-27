@@ -709,7 +709,7 @@ You can run the same PocketBase executable multiple times on different ports and
 
 Then place a Reverse Proxy such as **Caddy** or **Nginx** in front as a **Query Router** exposing one unified API domain:
 
-```caddyfile
+```plaintext
 api.example.com {
     handle_path /auth/*     { reverse_proxy 127.0.0.1:8091 }
     handle_path /orders/*   { reverse_proxy 127.0.0.1:8092 }

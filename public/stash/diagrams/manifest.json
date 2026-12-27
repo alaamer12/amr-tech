@@ -342,5 +342,53 @@
     "height": 541,
     "srcFile": "src/content/blogs/ota-updates-beyond-expo/v2/webview-illusion-and-logic-vs-ui.md",
     "diagramIndex": 1
+  },
+  "diagram-9afcc1296b34f09e": {
+    "hash": "9afcc1296b34f09e",
+    "type": "flowchart",
+    "width": 2146,
+    "height": 113,
+    "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/data-flow-config-secrets-testing-and-hosting.md",
+    "diagramIndex": 1
+  },
+  "diagram-75ce08eecaae3469": {
+    "hash": "75ce08eecaae3469",
+    "type": "flowchart",
+    "width": 1006,
+    "height": 156,
+    "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/index.md",
+    "diagramIndex": 1
+  },
+  "diagram-ffe9eddf7feb92d3": {
+    "hash": "ffe9eddf7feb92d3",
+    "type": "flowchart",
+    "width": 498,
+    "height": 641,
+    "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/interactive-aside-notebooks-and-governance.md",
+    "diagramIndex": 1
+  },
+  "diagram-18fd7564750eea80": {
+    "hash": "18fd7564750eea80",
+    "type": "flowchart",
+    "width": 775,
+    "height": 790,
+    "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/multi-notebook-architecture-and-naming-taxonomy.md",
+    "diagramIndex": 1
+  },
+  "diagram-2d8d99e4d9f77dce": {
+    "hash": "2d8d99e4d9f77dce",
+    "type": "flowchart",
+    "width": 553,
+    "height": 654,
+    "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/narrative-voice-domain-depth-and-storytelling.md",
+    "diagramIndex": 1
+  },
+  "diagram-ca46f7ab90e94356": {
+    "hash": "ca46f7ab90e94356",
+    "type": "flowchart",
+    "width": 1161,
+    "height": 297,
+    "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/output-curation-streams-and-visualization.md",
+    "diagramIndex": 1
   }
 }
