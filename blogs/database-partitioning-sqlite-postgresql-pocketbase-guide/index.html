@@ -1,0 +1,950 @@
+<!DOCTYPE html><html lang="en" data-base="/amr-tech/"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase — Amr</title><meta name="description" content="An end-to-end systems engineering guide explaining role-scoped database connections, multi-file SQLite partitioning, Python implementations, enterprise clusters, Kubernetes operators, PostgreSQL shared bottlenecks, official CS terminology, and PocketBase scaling patterns."><link rel="canonical" href="https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/"><meta property="og:site_name" content="Amr"><meta property="og:title" content="From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase — Amr"><meta property="og:type" content="article"><meta property="og:url" content="https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/"><meta property="og:image" content="https://alaamer12.github.io/amr-tech/_astro/cover.Bth90bHW_Z1Pq8wE.webp"><meta property="og:description" content="An end-to-end systems engineering guide explaining role-scoped database connections, multi-file SQLite partitioning, Python implementations, enterprise clusters, Kubernetes operators, PostgreSQL shared bottlenecks, official CS terminology, and PocketBase scaling patterns."><meta property="og:locale" content="en_US"><meta property="article:published_time" content="2026-12-19T00:00:00.000Z"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase — Amr"><meta name="twitter:description" content="An end-to-end systems engineering guide explaining role-scoped database connections, multi-file SQLite partitioning, Python implementations, enterprise clusters, Kubernetes operators, PostgreSQL shared bottlenecks, official CS terminology, and PocketBase scaling patterns."><meta name="twitter:image" content="https://alaamer12.github.io/amr-tech/_astro/cover.Bth90bHW_Z1Pq8wE.webp"><link rel="alternate" type="application/rss+xml" title="Amr" href="/amr-tech/rss.xml"><link rel="sitemap" type="application/xml" href="/amr-tech/sitemap-index.xml"><link rel="icon" type="image/svg+xml" href="/amr-tech/favicon.svg"><meta name="astro-view-transitions-enabled" content="true"><meta name="astro-view-transitions-fallback" content="animate"><script type="module" src="/amr-tech/_astro/ClientRouter.astro_astro_type_script_index_0_lang.DXqcZz58.js"></script><script type="application/ld+json">[{"@context":"https://schema.org","@type":"BlogPosting","headline":"From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase","description":"An end-to-end systems engineering guide explaining role-scoped database connections, multi-file SQLite partitioning, Python implementations, enterprise clusters, Kubernetes operators, PostgreSQL shared bottlenecks, official CS terminology, and PocketBase scaling patterns.","url":"https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/","image":"https://alaamer12.github.io/amr-tech/_astro/cover.Bth90bHW_Z1Pq8wE.webp","datePublished":"2026-12-19T00:00:00.000Z","dateModified":"2026-12-19T00:00:00.000Z","inLanguage":"en","author":{"@type":"Person","name":"Amr"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://alaamer12.github.io/amr-tech//"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://alaamer12.github.io/amr-tech/blogs/"},{"@type":"ListItem","position":3,"name":"From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase","item":"https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/"}]}]</script><link rel="stylesheet" href="/amr-tech/_astro/BaseLayout.406XezBF.css"><style>@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
+</style><style>[data-astro-transition-scope="astro-nfpogox7-1"] { view-transition-name: astro-nfpogox7-1; }@layer astro { ::view-transition-old(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }::view-transition-new(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back]::view-transition-old(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back]::view-transition-new(astro-nfpogox7-1) { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; } }[data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition-fallback="old"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition-fallback="new"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }[data-astro-transition=back][data-astro-transition-fallback="old"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="old"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeOut; }[data-astro-transition=back][data-astro-transition-fallback="new"] [data-astro-transition-scope="astro-nfpogox7-1"],
+			[data-astro-transition=back][data-astro-transition-fallback="new"][data-astro-transition-scope="astro-nfpogox7-1"] { 
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+	animation-fill-mode: both;
+	animation-name: astroFadeIn; }</style></head><body data-astro-transition-scope="astro-nfpogox7-1"><script data-astro-rerun>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+        try {
+          document.documentElement.dataset.align = localStorage.getItem('align') || 'left';
+        } catch {
+          document.documentElement.dataset.align = 'left';
+        }
+      })();
+    </script><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><div class="site-header__inner"><a class="site-header__brand" href="/amr-tech/blogs/" aria-label="Amr home"><svg class="site-header__logo" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor" opacity="0.08"></rect><path d="M9 22l7-12 7 12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="16" cy="24" r="1.6" fill="currentColor"></circle></svg>Amr</a><div class="align-toggle" role="group" aria-label="Content alignment"><button class="align-toggle__btn" type="button" data-align="left" aria-label="Align content left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="18" y2="18"></line></svg></button><button class="align-toggle__btn" type="button" data-align="center" aria-label="Align content center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="6" y1="12" x2="18" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg></button><button class="align-toggle__btn" type="button" data-align="right" aria-label="Align content right"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="6" y1="18" x2="21" y2="18"></line></svg></button></div><script type="module">function e(){let e=[...document.querySelectorAll(`[data-align]`)];function t(t){document.documentElement.dataset.align=t;for(let n of e)n.classList.toggle(`align-toggle__btn--active`,n.dataset.align===t),n.setAttribute(`aria-pressed`,String(n.dataset.align===t));try{localStorage.setItem(`align`,t)}catch{}}for(let n of e)n.addEventListener(`click`,()=>t(n.dataset.align??`left`)),n.classList.toggle(`align-toggle__btn--active`,n.dataset.align===document.documentElement.dataset.align)}document.addEventListener(`astro:page-load`,e);</script><nav class="site-header__actions" aria-label="Main"><a class="site-header__icon-link" href="/amr-tech/rss.xml" aria-label="RSS feed"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9H4v-9zm0-5a14 14 0 0 1 14 14h-4A10 10 0 0 0 4 10V6zm2.5-2A16.5 16.5 0 0 1 22.5 21h-4A12.5 12.5 0 0 0 6.5 8.5v-4.5z" opacity="0"></path><circle cx="6.18" cy="17.82" r="2.18"></circle><path d="M4 4.05v3.06c9.39.3 12.56 3.4 12.89 12.89h3.06C19.7 9.2 14.8 4.3 4 4.05zm0 6.12v3.06c3.9.24 6.6 2.95 6.82 6.82h3.06C15.53 14.23 11.77 10.47 4 10.17z"></path></svg></a><button class="theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle><svg class="theme-toggle__icon theme-toggle__icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg class="theme-toggle__icon theme-toggle__icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></button><script type="module">var e=()=>matchMedia(`(prefers-reduced-motion: reduce)`).matches,t=!1;function n(e){let t=innerWidth,n=innerHeight,r=t/2,i=n/2;if(e){let t=e.getBoundingClientRect();r=t.left+t.width/2,i=t.top+t.height/2}let a=Math.hypot(Math.max(r,t-r),Math.max(i,n-i));return{cx:r,cy:i,maxRadius:a,vw:t,vh:n}}function r(e){let t=`${e.cx/e.vw*100}%`,n=`${e.cy/e.vh*100}%`,r=e.maxRadius/(Math.hypot(e.vw,e.vh)/Math.SQRT2)*100;return[`circle(0% at ${t} ${n})`,`circle(${r}% at ${t} ${n})`]}function i(e){let t=document.createElement(`div`);return t.className=`morph-ring`,t.style.left=`${e.cx-e.maxRadius}px`,t.style.top=`${e.cy-e.maxRadius}px`,t.style.width=t.style.height=`${e.maxRadius*2}px`,t.style.viewTransitionName=`ring`,document.body.appendChild(t),t}function a(e){document.documentElement.dataset.theme=e?`dark`:`light`;try{localStorage.setItem(`theme`,e?`dark`:`light`)}catch{}}function o(a,o,s){if(t)return;if(typeof document.startViewTransition!=`function`||e()){o();return}let c=n(a),l=r(c),u=document.documentElement,d=null;t=!0,u.dataset.morphing=``,u.style.setProperty(`--morph-dur`,`${s}ms`),u.style.setProperty(`--morph-clip-from`,l[0]);let f=document.startViewTransition(()=>{o(),d=i(c)});f.finished.finally(()=>{t=!1,d?.remove(),delete u.dataset.morphing,u.style.removeProperty(`--morph-dur`),u.style.removeProperty(`--morph-clip-from`)}),f.ready.then(()=>{u.animate({clipPath:l},{duration:s,easing:`ease-in-out`,fill:`forwards`,pseudoElement:`::view-transition-new(root)`})}).catch(()=>{})}function s(){let e=document.querySelector(`[data-theme-toggle]`);e&&e.addEventListener(`click`,()=>{let t=document.documentElement.dataset.theme!==`dark`;o(e,()=>a(t),400)})}document.addEventListener(`astro:page-load`,s);</script></nav></div></header><main class="page" id="main-content"><script data-astro-rerun>(function(){const base = "/amr-tech/";
+const slug = "database-partitioning-sqlite-postgresql-pocketbase-guide";
+const versionNums = [1];
+const latestVersion = 1;
+
+    (() => {
+      const q = new URLSearchParams(location.search).get('version');
+      if (!q) return;
+      const wanted = q === 'latest' ? latestVersion : Number(q);
+      const path = location.pathname;
+      const bare = base + 'blogs/' + slug + '/';
+      if (!Number.isInteger(wanted) || !versionNums.includes(wanted)) {
+        if (path !== bare) location.replace(bare);
+        else history.replaceState(null, '', bare);
+        return;
+      }
+      const target = wanted === latestVersion ? bare : bare + 'v' + wanted + '/';
+      if (path !== target) location.replace(target);
+      else history.replaceState(null, '', target);
+    })();
+  })();</script><div class="reading-progress" aria-hidden="true"></div><script type="module">var e=document.documentElement,t=!1;function n(){t=!1;let n=document.querySelector(`.reading-progress`);if(!n)return;let r=e.scrollHeight-e.clientHeight;n.style.setProperty(`--progress`,r>0?(e.scrollTop/r).toFixed(4):`0`)}function r(){t||(t=!0,requestAnimationFrame(n))}addEventListener(`scroll`,r,{passive:!0}),addEventListener(`resize`,r,{passive:!0}),document.addEventListener(`astro:page-load`,n);</script><div class="post-shell"><article class="post-column" data-pagefind-body><div class="post-topbar"><a class="post-back" href="/amr-tech/blogs/">← Blog</a><button class="copy-page" type="button" data-copy-page data-md-url="/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide.md"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span data-copy-label>Copy Page</span></button><script type="module">function e(){let e=document.querySelector(`[data-copy-page]`);if(!e)return;let t=e.querySelector(`[data-copy-label]`);e.addEventListener(`click`,async()=>{let n=e.getAttribute(`data-md-url`);t.textContent=`Copying…`;try{let e=await fetch(n).then(e=>{if(!e.ok)throw Error(`mirror missing`);return e.text()});await navigator.clipboard.writeText(e),t.textContent=`Copied ✓`}catch{t.textContent=`Copy failed`}setTimeout(()=>{t.textContent=`Copy Page`},2e3)})}document.addEventListener(`astro:page-load`,e);</script></div><header class="post-header"><div class="post-header__meta"><span class="meta-label">19 December 2026</span><span class="card__category">Software Architecture</span><span class="visually-hidden" data-pagefind-filter="category:Software Architecture"></span><span class="visually-hidden" data-pagefind-meta="date:19 December 2026"></span></div><h1 class="post-title post-header__title" lang="en" data-pagefind-meta="title">From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase</h1><p class="post-lede post-header__lede" lang="en">An end-to-end systems engineering guide explaining role-scoped database connections, multi-file SQLite partitioning, Python implementations, enterprise clusters, Kubernetes operators, PostgreSQL shared bottlenecks, official CS terminology, and PocketBase scaling patterns.</p><div class="post-tags"><a class="post-tag" href="/amr-tech/blogs/?tag=database-architecture">database-architecture</a><a class="post-tag" href="/amr-tech/blogs/?tag=sqlite">sqlite</a><a class="post-tag" href="/amr-tech/blogs/?tag=postgresql">postgresql</a><a class="post-tag" href="/amr-tech/blogs/?tag=sharding">sharding</a><a class="post-tag" href="/amr-tech/blogs/?tag=partitioning">partitioning</a><a class="post-tag" href="/amr-tech/blogs/?tag=pocketbase">pocketbase</a><a class="post-tag" href="/amr-tech/blogs/?tag=kubernetes">kubernetes</a><a class="post-tag" href="/amr-tech/blogs/?tag=system-design">system-design</a></div></header><figure class="post-cover"><img src="/amr-tech/_astro/cover.Bth90bHW_ZLumK3.webp" srcset="/amr-tech/_astro/cover.Bth90bHW_23b4uD.webp 640w, /amr-tech/_astro/cover.Bth90bHW_16UEXW.webp 750w, /amr-tech/_astro/cover.Bth90bHW_1rivNO.webp 828w, /amr-tech/_astro/cover.Bth90bHW_2w64fi.webp 1080w, /amr-tech/_astro/cover.Bth90bHW_ZLumK3.webp 1280w" alt loading="eager" decoding="async" sizes="(min-width: 1280px) 1280px, 100vw" data-astro-image="constrained" data-astro-image-fit="cover" data-astro-image-pos="center" width="1280" height="720" class="post-cover__image"></figure><div class="toc-inline"><nav class="toc" aria-label="Table of contents"><h2 class="toc__title">Table of Contents</h2><ol class="toc__list"><li><a class="toc__link" href="#do-multiple-role-scoped-database-connections-make-your-database-faster">Do Multiple Role-Scoped Database Connections Make Your Database Faster?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#single-file-concurrency-sqlite-vs-client-server-engines-postgresql-and-mysql">Single-File Concurrency (SQLite) vs. Client-Server Engines (PostgreSQL and MySQL)</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-eight-separate-users-can-actually-slow-you-down">Why Eight Separate Users Can Actually Slow You Down</a></li><li class="toc__item--sub"><a class="toc__link" href="#when-role-scoped-connections-do-improve-performance">When Role-Scoped Connections Do Improve Performance</a></li></ul></li><li><a class="toc__link" href="#can-multi-file-partitioning-break-the-bottleneckand-does-8-files-mean-8x-speed">Can Multi-File Partitioning Break the Bottleneck—and Does 8 Files Mean 8x Speed?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#the-master-file-trap-synchronous-master-vs-virtual-federation">The Master File Trap: Synchronous Master vs. Virtual Federation</a></li><li class="toc__item--sub"><a class="toc__link" href="#three-reasons-8-database-files-never-equal-8x-speed">Three Reasons 8 Database Files Never Equal 8x Speed</a></li></ul></li><li><a class="toc__link" href="#how-do-you-implement-multi-file-partitioning-in-python-wrong-vs-right">How Do You Implement Multi-File Partitioning in Python? (Wrong vs. Right)</a><ul><li class="toc__item--sub"><a class="toc__link" href="#1-db_configpy--domain-files-scoped-connections-and-virtual-master-reader">1. db_config.py — Domain Files, Scoped Connections, and Virtual Master Reader</a></li><li class="toc__item--sub"><a class="toc__link" href="#2-operationspy--the-synchronous-master-anti-pattern-vs-isolated-production-writes">2. operations.py — The Synchronous Master Anti-Pattern vs. Isolated Production Writes</a></li><li class="toc__item--sub"><a class="toc__link" href="#3-apppy--concurrency-test-and-cross-file-query-verification">3. app.py — Concurrency Test and Cross-File Query Verification</a></li><li class="toc__item--sub"><a class="toc__link" href="#comparing-the-two-patterns-in-practice">Comparing the Two Patterns in Practice</a></li></ul></li><li><a class="toc__link" href="#how-does-this-architecture-scale-inside-large-enterprise-systems">How Does This Architecture Scale Inside Large Enterprise Systems?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#1-domain-clusters-database-per-service">1. Domain Clusters (Database-per-Service)</a></li><li class="toc__item--sub"><a class="toc__link" href="#2-smart-proxy--coordinator-layer-vitess-and-citus">2. Smart Proxy / Coordinator Layer (Vitess and Citus)</a></li><li class="toc__item--sub"><a class="toc__link" href="#3-distributed-sql-engines-cockroachdb-google-spanner-tidb">3. Distributed SQL Engines (CockroachDB, Google Spanner, TiDB)</a></li><li class="toc__item--sub"><a class="toc__link" href="#comparing-enterprise-scaling-models">Comparing Enterprise Scaling Models</a></li><li class="toc__item--sub"><a class="toc__link" href="#the-real-enterprise-tax">The Real Enterprise Tax</a></li></ul></li><li><a class="toc__link" href="#is-this-the-same-idea-as-kubernetesand-can-databases-manage-themselves-automatically">Is This the Same Idea as Kubernetes—and Can Databases Manage Themselves Automatically?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#kubernetes-database-operators-automated-dbas">Kubernetes Database Operators (Automated DBAs)</a></li><li class="toc__item--sub"><a class="toc__link" href="#self-managing-sqlite-orchestration">Self-Managing SQLite Orchestration</a></li></ul></li><li><a class="toc__link" href="#embedded-library-standalone-server-or-cloud-service-dqlite-vs-rqlite-vs-libsql-vs-turso">Embedded Library, Standalone Server, or Cloud Service? (dqlite vs. rqlite vs. libSQL vs. Turso)</a></li><li><a class="toc__link" href="#why-partition-postgresql-or-mysql-if-they-already-use-multiple-files-and-mvcc">Why Partition PostgreSQL or MySQL If They Already Use Multiple Files and MVCC?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#sqlite-partitioning-vs-postgresql--mysql-partitioning">SQLite Partitioning vs. PostgreSQL / MySQL Partitioning</a></li></ul></li><li><a class="toc__link" href="#official-computer-science-terminologyand-how-far-can-diy-go">Official Computer Science Terminology—and How Far Can DIY Go?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#official-taxonomy-routing-and-coordination">Official Taxonomy: Routing and Coordination</a></li><li class="toc__item--sub"><a class="toc__link" href="#official-taxonomy-splitting-and-consistency">Official Taxonomy: Splitting and Consistency</a></li><li class="toc__item--sub"><a class="toc__link" href="#how-far-can-you-push-a-diy-database-router">How Far Can You Push a DIY Database Router?</a></li></ul></li><li><a class="toc__link" href="#can-you-apply-multi-file-partitioning-to-pocketbase">Can You Apply Multi-File Partitioning to PocketBase?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#pattern-1-the-hybrid-architecture-recommended-for-most-systems">Pattern 1: The Hybrid Architecture (Recommended for Most Systems)</a></li><li class="toc__item--sub"><a class="toc__link" href="#pattern-2-multiple-pocketbase-instances-behind-a-reverse-proxy-pocketbase-per-domain">Pattern 2: Multiple PocketBase Instances Behind a Reverse Proxy (PocketBase-per-Domain)</a></li><li class="toc__item--sub"><a class="toc__link" href="#pattern-3-pocketbase-as-a-go-framework--sidecar-sqlite-files">Pattern 3: PocketBase as a Go Framework + Sidecar SQLite Files</a></li><li class="toc__item--sub"><a class="toc__link" href="#comparing-the-three-pocketbase-partitioning-patterns">Comparing the Three PocketBase Partitioning Patterns</a></li></ul></li><li><a class="toc__link" href="#frequently-asked-questions">Frequently Asked Questions</a><ul><li class="toc__item--sub"><a class="toc__link" href="#does-creating-8-database-users-with-8-connection-pools-improve-query-latency-on-postgresql">Does creating 8 database users with 8 connection pools improve query latency on PostgreSQL?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-is-writing-synchronously-to-a-central-sqlite-master-file-considered-an-anti-pattern">Why is writing synchronously to a central SQLite Master File considered an anti-pattern?</a></li><li class="toc__item--sub"><a class="toc__link" href="#when-should-i-switch-from-multi-file-sqlite-to-a-single-postgresql-instance">When should I switch from multi-file SQLite to a single PostgreSQL instance?</a></li><li class="toc__item--sub"><a class="toc__link" href="#is-rqlite-a-library-i-can-import-into-python-like-sqlite3">Is rqlite a library I can import into Python like sqlite3?</a></li><li class="toc__item--sub"><a class="toc__link" href="#is-running-multiple-pocketbase-instances-wasteful-in-ram">Is running multiple PocketBase instances wasteful in RAM?</a></li></ul></li><li><a class="toc__link" href="#conclusion">Conclusion</a></li></ol></nav></div><div class="post-body" lang="en"><h1 id="from-scoped-connections-to-distributed-clusters-a-complete-engineering-guide-to-database-partitioning-sqlite-scaling-postgresql-internals-and-pocketbase">From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase</h1>
+<p>Splitting database access across multiple connections looks like a performance optimization at first glance, yet doing it naively can actually slow your application down. Understanding why—and knowing the exact point where splitting <em>connections</em> turns into splitting <em>files</em>, <em>instances</em>, or <em>clusters</em>—separates resilient production architectures from self-inflicted bottlenecks.</p>
+<p>This guide traces the full arc of database isolation and scaling: starting from least-privilege connection objects in application code, moving through multi-file <mark class="hl" data-hl="slate" data-hl-variant="text">SQLite</mark> partitioning with runnable Python implementations, scaling up to enterprise clusters and Kubernetes operators, dissecting <mark class="hl" data-hl="ios" data-hl-variant="text">PostgreSQL</mark> internal engine bottlenecks, establishing official Computer Science terminology, and applying these patterns cleanly to <mark class="hl" data-hl="terracotta" data-hl-variant="text">PocketBase</mark>.</p>
+<blockquote>
+<p><strong>Key Takeaways</strong></p>
+<ul>
+<li><strong>Multiple scoped database users optimize security, not raw speed.</strong> Opening separate connection pools per user against a single database can hurt performance through RAM overhead and connection fragmentation unless paired with Read Replicas or Bulkhead isolation.</li>
+<li><strong>Multi-file SQLite breaks the Single-Writer Lock, but never use a Synchronous Master File.</strong> Isolate writes per domain file, use <code>ATTACH DATABASE</code> in read-only mode for cross-file joins, and push aggregated reporting to an asynchronous background queue.</li>
+<li><strong>Eight database files never deliver a literal 8x speedup.</strong> Traffic skew, shared hardware ceilings (SSD IOPS and CPU), and cross-file transaction coordination always cap linear scaling.</li>
+<li><strong>PostgreSQL and MySQL are partitioned across instances for different reasons than SQLite.</strong> Even with MVCC and per-table files, a single server shares one WAL/Redo Log pipeline, one <code>Shared Buffers</code> cache, and one hardware ceiling.</li>
+<li><strong>File count is not the DIY limit—cross-file guarantees are.</strong> You can manage 10 to 20 independent SQLite files with a small Database Router, but stop immediately once you need cross-file ACID transactions, single-table horizontal sharding, multi-server HA, or point-in-time consistent backups.</li>
+<li><strong>For PocketBase, a Hybrid Architecture beats multi-instance duplication.</strong> Let PocketBase own authentication, users, and files while dedicated services manage high-write domain SQLite files.</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="do-multiple-role-scoped-database-connections-make-your-database-faster">Do Multiple Role-Scoped Database Connections Make Your Database Faster?</h2>
+<p><strong>No—splitting database access into role-scoped connections enforces the Principle of Least Privilege (security), not throughput.</strong> If all connections point to the same database server, performance usually stays flat or degrades slightly unless you tune connection pools deliberately or route reads to dedicated replicas.</p>
+<p>Consider a classic production pattern that splits one application’s database access across eight role-scoped connections:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Auth specific — highly sensitive</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">AUTH_READ_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_auth_reader"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># SELECT on users(id, password_hash, mfa_secret) ONLY</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># User profiles — less sensitive reads</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">PROFILE_READ_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_profile_reader"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># SELECT on users(id, name, avatar, bio) ONLY</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Orders — scoped to order operations</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">ORDER_READ_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_order_reader"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">ORDER_WRITE_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_order_writer"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># writer: INSERT/UPDATE on orders, order_items ONLY</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Payments — completely isolated</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">PAYMENT_READ_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_payment_reader"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">PAYMENT_WRITE_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_payment_writer"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># no access to users table at all</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Audit — append only, no reads, no deletes</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">AUDIT_WRITE_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_audit_writer"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># INSERT on audit_logs ONLY</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Admin — used in exactly one place, heavily monitored</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">ADMIN_DB</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> connect(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"svc_admin"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># full access, every call gets audit logged</span></span></code></pre>
+<p>Whether opening multiple connections helps or hurts depends on two fundamentals: your database engine’s concurrency model and how connections are pooled.</p>
+<h3 id="single-file-concurrency-sqlite-vs-client-server-engines-postgresql-and-mysql">Single-File Concurrency (SQLite) vs. Client-Server Engines (PostgreSQL and MySQL)</h3>
+<p>In <strong>SQLite</strong>, the entire database lives in a single file that permits only <strong>one active write transaction at a time</strong>, even with Write-Ahead Logging (<code>WAL mode</code>) enabled. Opening multiple write connections to the same SQLite file does not parallelize writes—it increases lock contention and triggers <code>database is locked</code> errors.</p>
+<p>In <strong>PostgreSQL</strong> and <strong>MySQL</strong>, the engine is built for parallel execution using <strong>row-level locking</strong> and <strong>Multi-Version Concurrency Control (MVCC)</strong>. If 100 requests arrive in the same second, serving them through a <strong>Connection Pool</strong> prevents queries from queuing sequentially on a single connection. Crucially, however, a <em>single</em> pool using <em>one</em> database user already achieves that concurrency—you do not need eight separate users to get parallel throughput.</p>
+<h3 id="why-eight-separate-users-can-actually-slow-you-down">Why Eight Separate Users Can Actually Slow You Down</h3>
+<p>A connection pool cannot share an authenticated session between <code>svc_auth_reader</code> and <code>svc_order_writer</code>. Eight database users force you to maintain <strong>eight separate connection pools</strong>:</p>
+<ul>
+<li><strong>RAM and CPU Overhead:</strong> In PostgreSQL, every open client connection spawns a dedicated backend worker process consuming roughly <strong>5 to 10 MB of RAM</strong> plus context-switching overhead. Instead of one well-utilized pool of 20 connections, eight separate pools easily spawn 60 to 80 mostly idle connections burning memory.</li>
+<li><strong>Connection Handshake Tax:</strong> If you skip pooling and open a fresh connection per request, TCP handshakes, TLS negotiation, and authentication dominate request latency.</li>
+</ul>
+<h3 id="when-role-scoped-connections-do-improve-performance">When Role-Scoped Connections <em>Do</em> Improve Performance</h3>
+<p>Even though security is the primary driver, this separation unlocks two major operational advantages when configured intentionally:</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Performance Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Read Replicas</strong></td>
+<td>Pointing every <code>*_READ_DB</code> handle to Read Replica servers while keeping <code>*_WRITE_DB</code> on the Primary server offloads read traffic across multiple machines, multiplying total throughput.</td>
+</tr>
+<tr>
+<td><strong>Bulkhead Pattern (Fault Isolation)</strong></td>
+<td>If a sudden spike on <code>PROFILE_READ_DB</code> exhausts its entire pool, <code>PAYMENT_WRITE_DB</code> and <code>AUTH_READ_DB</code> continue operating smoothly on their own dedicated pools without starvation.</td>
+</tr>
+</tbody>
+</table>
+<p>To keep the security benefits without paying a speed penalty, right-size each pool to its real workload (for example, give <code>ADMIN_DB</code> only 1 or 2 connections while allocating larger pools to <code>ORDER_READ_DB</code>), or place an external connection pooler such as <strong>PgBouncer</strong> between your application and the database.</p>
+<hr>
+<h2 id="can-multi-file-partitioning-break-the-bottleneckand-does-8-files-mean-8x-speed">Can Multi-File Partitioning Break the Bottleneck—and Does 8 Files Mean 8x Speed?</h2>
+<p><strong>Splitting a single database into domain-specific files genuinely boosts concurrent write throughput in SQLite, but it will never deliver a literal 8x speedup.</strong> What you described as “8 connections writing to 8 separate files” is a real production strategy known as <strong>Functional Partitioning</strong> (and, at the service boundary, <strong>Database-per-Service</strong>).</p>
+<p>In SQLite-backed production systems, placing <code>auth.db</code>, <code>orders.db</code>, <code>payments.db</code>, and <code>audit.db</code> in separate files gives each domain its own independent write lock. Writing 1,000 log lines per second into <code>audit.db</code> no longer blocks a checkout writing to <code>orders.db</code>.</p>
+<h3 id="the-master-file-trap-synchronous-master-vs-virtual-federation">The Master File Trap: Synchronous Master vs. Virtual Federation</h3>
+<p>Engineers designing multi-file architectures almost always ask the same next question: <em>“Should I create a central Master File with junction tables that aggregates all eight files?”</em></p>
+<ul>
+<li><strong>The Wrong Way (Synchronous Master File):</strong> If every write to <code>orders.db</code>, <code>payments.db</code>, or <code>audit.db</code> also writes synchronously to a central <code>master.db</code>, you immediately rebuild the exact Single-Writer Lock you tried to escape. Worse, you introduce <strong>partial failure</strong>: if the write succeeds in <code>orders.db</code> and crashes before committing to <code>master.db</code>, your system drifts permanently out of sync.</li>
+<li><strong>The Right Ways:</strong>
+<ul>
+<li><strong>In SQLite (<code>ATTACH DATABASE</code>):</strong> Open a lightweight in-memory connection and attach multiple domain files in <strong>read-only mode</strong> at query time to run cross-file <code>JOIN</code> statements without duplicating writes into a master file.</li>
+<li><strong>In Microservices (Application-Level Joins):</strong> Store only foreign IDs across domain databases and assemble combined payloads in application code.</li>
+<li><strong>For Heavy Analytics (Asynchronous Sync):</strong> Stream write events asynchronously through a background queue into a dedicated analytical store (such as <strong>ClickHouse</strong>, <strong>DuckDB</strong>, or a read-only <code>analytics_master.db</code>) that never sits on the user’s critical request path.</li>
+</ul>
+</li>
+</ul>
+<h3 id="three-reasons-8-database-files-never-equal-8x-speed">Three Reasons 8 Database Files Never Equal 8x Speed</h3>
+<ol>
+<li><strong>Traffic Skew:</strong> Real production traffic never distributes evenly across domains. Typically, <code>orders</code> and <code>auth</code> absorb the bulk of active load while <code>admin</code> receives a handful of requests per hour. The true gain is <strong>isolating heavy, noisy writers</strong> (like <code>audit_logs</code>) from latency-sensitive transactions—not multiplying throughput by the file count.</li>
+<li><strong>Shared Hardware Ceiling (Disk I/O and CPU):</strong> All eight files still compete for the same physical SSD IOPS, kernel page cache, and CPU cores. Once you saturate the disk’s write ceiling, adding more files on the same machine yields zero extra speed.</li>
+<li><strong>Cross-File Transaction Overhead:</strong> Committing an atomic operation across both <code>orders.db</code> and <code>payments.db</code> (guaranteeing that either both succeed or both roll back) is far slower and more complex than a single-file transaction, requiring coordination patterns like <strong>Two-Phase Commit (2PC)</strong> or the <strong>Saga Pattern</strong>.</li>
+</ol>
+<hr>
+<h2 id="how-do-you-implement-multi-file-partitioning-in-python-wrong-vs-right">How Do You Implement Multi-File Partitioning in Python? (Wrong vs. Right)</h2>
+<p><strong>A clean multi-file SQLite architecture needs three separated layers: domain-isolated connection management, strict single-file writes paired with read-only <code>ATTACH</code> federation, and an optional background queue for analytical summaries.</strong> Using Python’s built-in <code>sqlite3</code> library, you can run and test this entire architecture in three concise files.</p>
+<p>Notice how the eight conceptual tables map cleanly onto six domain files—keeping <code>orders</code> and <code>order_items</code> together inside <code>orders.db</code> (and credentials with sessions inside <code>auth.db</code>) because they are always modified inside the same local ACID transaction.</p>
+<h3 id="1-db_configpy--domain-files-scoped-connections-and-virtual-master-reader">1. <code>db_config.py</code> — Domain Files, Scoped Connections, and Virtual Master Reader</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> contextlib </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> contextmanager</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> pathlib </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Path</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Path(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"data"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># Each domain owns an isolated file -&gt; independent write lock</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_FILES</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "auth"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> /</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "auth.db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,          </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># user_credentials, active_sessions</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "profiles"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> /</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "profiles.db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># user_profiles</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "orders"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> /</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "orders.db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,      </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># orders, order_items</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "payments"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> /</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "payments.db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># payments</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "audit"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> /</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "audit.db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,        </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># audit_logs</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "admin"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> /</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "admin.db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,        </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># admin_actions</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">@contextmanager</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> get_connection</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(db_name: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, readonly: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">bool</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> False</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Opens an isolated connection to a single domain file (read-only or read-write)."""</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> db_name </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">not</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> in</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> DB_FILES</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        raise</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> ValueError</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"Unknown database: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">db_name</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    path </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> DB_FILES</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[db_name]</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> readonly:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">        # Enforce read-only mode at both URI and PRAGMA levels to prevent accidental writes</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3.connect(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"file:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">path.as_posix()</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">?mode=ro"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">uri</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">True</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">timeout</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">5.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.execute(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"PRAGMA query_only = ON;"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    else</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3.connect(path, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">timeout</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">5.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    conn.row_factory </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3.Row</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    try</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        yield</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> not</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> readonly:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            conn.commit()</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    except</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> Exception</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> not</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> readonly:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            conn.rollback()</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        raise</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    finally</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.close()</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">@contextmanager</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> get_virtual_master_reader</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(db_names: list[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    The right way to query across files:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    No physical master file exists on the write path.</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    Instead, open an :memory: connection and ATTACH required domain files read-only</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    for federated JOIN queries without blocking concurrent writers.</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    conn </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3.connect(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">":memory:"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">uri</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">True</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">timeout</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">5.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    conn.row_factory </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3.Row</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    try</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> name </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">in</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> db_names:</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> name </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">not</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> in</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> DB_FILES</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">                raise</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> ValueError</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"Unknown database: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">name</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            uri </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"file:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">{DB_FILES</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[name].as_posix()</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">?mode=ro"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            conn.execute(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"ATTACH DATABASE ? AS </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">name</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">_db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, (uri,))</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        yield</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    finally</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.close()</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> init_databases</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">():</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Creates all domain files and enables WAL mode for concurrent reads and writes."""</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    DB_DIR</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.mkdir(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">exist_ok</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">True</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    schemas </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "auth"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS user_credentials (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                user_id INTEGER PRIMARY KEY,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                password_hash TEXT NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                mfa_secret TEXT</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS active_sessions (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                session_id TEXT PRIMARY KEY,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                user_id INTEGER NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                expires_at TEXT NOT NULL</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "profiles"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS user_profiles (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                user_id INTEGER PRIMARY KEY,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                name TEXT NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                avatar TEXT,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                bio TEXT</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "orders"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS orders (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                user_id INTEGER NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                total REAL NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                status TEXT NOT NULL</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS order_items (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                order_id INTEGER NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                product_name TEXT NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                qty INTEGER NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                price REAL NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                FOREIGN KEY (order_id) REFERENCES orders(id)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "payments"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS payments (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                order_id INTEGER NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                amount REAL NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                status TEXT NOT NULL</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "audit"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS audit_logs (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                actor_id INTEGER NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                action TEXT NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                created_at DATETIME DEFAULT CURRENT_TIMESTAMP</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        "admin"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS admin_actions (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                id INTEGER PRIMARY KEY AUTOINCREMENT,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                admin_id INTEGER NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                note TEXT NOT NULL,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                created_at DATETIME DEFAULT CURRENT_TIMESTAMP</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            );</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> db_name, ddl </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">in</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> schemas.items():</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        with</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> get_connection(db_name) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            conn.execute(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"PRAGMA journal_mode=WAL;"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            conn.executescript(ddl)</span></span></code></pre>
+<h3 id="2-operationspy--the-synchronous-master-anti-pattern-vs-isolated-production-writes">2. <code>operations.py</code> — The Synchronous Master Anti-Pattern vs. Isolated Production Writes</h3>
+<p>Below, the <strong>anti-pattern</strong> is intentionally commented out so you can see exactly where lock contention and partial-failure bugs creep in, followed by the <strong>correct implementation</strong>:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> threading</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> db_config </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> DB_DIR</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, get_connection, get_virtual_master_reader</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># ==============================================================================</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># WRONG APPROACH: Synchronous Master File (Commented out as an anti-pattern)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># ==============================================================================</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># def create_order_WRONG_SYNC_MASTER(user_id: int, total: float):</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#     with get_connection("orders") as order_conn:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#         cur = order_conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#             "INSERT INTO orders (user_id, total, status) VALUES (?, ?, ?)",</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#             (user_id, total, "pending"),</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#         )</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#         order_id = cur.lastrowid</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#     # BOTTLENECK: Synchronous write to a central master junction table</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#     master_conn = sqlite3.connect("data/master_bottleneck.db")</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#     try:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#         master_conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#             "INSERT INTO master_junction (entity_type, entity_id, user_id) VALUES (?, ?, ?)",</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#             ("order", order_id, user_id),</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#         )</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#         master_conn.commit()</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#     finally:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#         master_conn.close()</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#     return order_id</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># ==============================================================================</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># RIGHT APPROACH:</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 1) Completely isolated writes per domain file (Zero Cross-File Locking)</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 2) Read-only federated JOINs on demand via ATTACH DATABASE</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 3) Optional async background worker if you need a materialized analytics file</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># ==============================================================================</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">_analytics_queue: queue.Queue </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.Queue()</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> create_user_profile</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(user_id: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, name: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, bio: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    with</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> get_connection(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"profiles"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            "INSERT OR REPLACE INTO user_profiles (user_id, name, bio) VALUES (?, ?, ?)"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            (user_id, name, bio),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        )</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> create_order</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(user_id: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, items: list[tuple[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">float</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]]) -&gt; </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Writes strictly to orders.db — never touches payments.db, audit.db, or a master."""</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    total </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> sum</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(qty </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> price </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> _, qty, price </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">in</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> items)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    with</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> get_connection(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"orders"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        cur </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            "INSERT INTO orders (user_id, total, status) VALUES (?, ?, ?)"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            (user_id, total, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"confirmed"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        )</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        order_id </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> cur.lastrowid</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.executemany(</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            "INSERT INTO order_items (order_id, product_name, qty, price) VALUES (?, ?, ?, ?)"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            [(order_id, name, qty, price) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> name, qty, price </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">in</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> items],</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        )</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">    # Emit an asynchronous event for background reporting (non-blocking)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    _analytics_queue.put((</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"order_created"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, order_id, user_id, total))</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> order_id</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> record_payment</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(order_id: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, amount: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">float</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) -&gt; </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Writes strictly to payments.db — executes in full parallel with orders and audit."""</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    with</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> get_connection(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"payments"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        cur </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            "INSERT INTO payments (order_id, amount, status) VALUES (?, ?, ?)"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            (order_id, amount, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"paid"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        )</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> cur.lastrowid</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> write_audit_log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(actor_id: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, action: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">str</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Writes strictly to audit.db — heavy log volume never stalls checkout."""</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    with</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> get_connection(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"audit"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            "INSERT INTO audit_logs (actor_id, action) VALUES (?, ?)"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            (actor_id, action),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        )</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> get_order_full_report</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(order_id: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) -&gt; </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">dict</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> None</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    Runs a live federated JOIN across 3 separate files (orders.db, profiles.db, payments.db)</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    without maintaining a synchronous master file.</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    with</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> get_virtual_master_reader([</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"orders"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"profiles"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"payments"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        row </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            """</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            SELECT</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                o.id         AS order_id,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                p.name       AS customer_name,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                o.total      AS order_total,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                o.status     AS order_status,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                pay.status   AS payment_status,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                pay.amount   AS paid_amount</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            FROM orders_db.orders o</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            JOIN profiles_db.user_profiles p ON p.user_id = o.user_id</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            LEFT JOIN payments_db.payments pay ON pay.order_id = o.id</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            WHERE o.id = ?</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            (order_id,),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        ).fetchone()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> dict</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(row) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> row </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">else</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> None</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> start_async_analytics_worker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">():</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Optional background consumer updating a materialized analytics file asynchronously."""</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> _worker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">():</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> sqlite3.connect(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">DB_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> /</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "analytics_master.db"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.execute(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"PRAGMA journal_mode=WAL;"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.execute(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"""</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            CREATE TABLE IF NOT EXISTS order_summary (</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                order_id INTEGER PRIMARY KEY,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                user_id INTEGER,</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                total REAL</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">            )</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">        """</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.commit()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        while</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> True</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            event </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> _analytics_queue.get()</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> event </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">is</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> None</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">                _analytics_queue.task_done()</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">                break</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            _, order_id, user_id, total </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> event</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            conn.execute(</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">                "INSERT OR REPLACE INTO order_summary VALUES (?, ?, ?)"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">                (order_id, user_id, total),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            )</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            conn.commit()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            _analytics_queue.task_done()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        conn.close()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    thread </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> threading.Thread(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">target</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">_worker, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">daemon</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">True</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    thread.start()</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> thread</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> stop_async_analytics_worker</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">():</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    _analytics_queue.put(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">None</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    _analytics_queue.join()</span></span></code></pre>
+<h3 id="3-apppy--concurrency-test-and-cross-file-query-verification">3. <code>app.py</code> — Concurrency Test and Cross-File Query Verification</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> time</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> concurrent.futures </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ThreadPoolExecutor</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> db_config </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> init_databases</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> operations </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    create_order,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    create_user_profile,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    get_order_full_report,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    record_payment,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    start_async_analytics_worker,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    stop_async_analytics_worker,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    write_audit_log,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> hammer_audit_logs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(count: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">):</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Simulates heavy concurrent write pressure on audit.db alone."""</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">in</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> range</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(count):</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        write_audit_log(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">actor_id</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">action</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"user_view_page_</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">i</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">def</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> process_checkout</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(user_id: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) -&gt; </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    """Writes to orders.db and payments.db concurrently with audit log pressure."""</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    order_id </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> create_order(</span></span>
+<span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">        user_id</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">user_id,</span></span>
+<span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">        items</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"Mechanical Keyboard"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1500.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">), (</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"USB-C Cable"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">150.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)],</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    )</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    record_payment(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">order_id</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">order_id, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">amount</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1800.0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> order_id</span></span>
+<span class="line"></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> __name__</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ==</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "__main__"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    init_databases()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    start_async_analytics_worker()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    create_user_profile(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">user_id</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">42</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"Ahmed"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">bio</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"Backend Engineer"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    start </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> time.perf_counter()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    with</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ThreadPoolExecutor(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">max_workers</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">4</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">as</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> pool:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        audit_future </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> pool.submit(hammer_audit_logs, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">200</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        order_future </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> pool.submit(process_checkout, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">42</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        order_id </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> order_future.result()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        audit_future.result()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    elapsed </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> time.perf_counter() </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> start</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    print</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"Done in </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">{</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">elapsed</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:.3f</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">}</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">s — Audit writes didn't block Checkout!</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">\n</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    report </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> get_order_full_report(order_id)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    print</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"Joined Report (via ATTACH DATABASE):"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    print</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(report)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    stop_async_analytics_worker()</span></span></code></pre>
+<h3 id="comparing-the-two-patterns-in-practice">Comparing the Two Patterns in Practice</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Wrong: Synchronous Master File</th>
+<th>Right: Partitioned + <code>ATTACH</code> + Async Queue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Write Path</strong></td>
+<td>Each domain writes locally, then queues on <code>master.db</code>.</td>
+<td>Each domain writes only to its own file; <code>audit.db</code> cannot block <code>orders.db</code>.</td>
+</tr>
+<tr>
+<td><strong>Cross-Domain Joins</strong></td>
+<td>Duplicates relational data into junction tables inside the master file.</td>
+<td>Attaches domain files read-only (<code>mode=ro</code>) on demand with <code>ATTACH DATABASE</code>.</td>
+</tr>
+<tr>
+<td><strong>Aggregated Reporting</strong></td>
+<td>Blocks every live user request synchronously.</td>
+<td>Updates <code>analytics_master.db</code> asynchronously via a background queue.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="how-does-this-architecture-scale-inside-large-enterprise-systems">How Does This Architecture Scale Inside Large Enterprise Systems?</h2>
+<p><strong>Large enterprises do build multi-cluster domain topologies—such as a dedicated Finance cluster with its own five tables alongside separate Orders and Auth clusters—but application code never manually juggles 50 connections across 30 database files.</strong> Instead, enterprises decouple storage routing from business code through a dedicated coordination or proxy layer.</p>
+<p>Across companies like banks, YouTube, Slack, GitHub, and Uber, this pattern takes three production forms.</p>
+<h3 id="1-domain-clusters-database-per-service">1. Domain Clusters (Database-per-Service)</h3>
+<p>Each major domain owns a dedicated <strong>Database Cluster</strong> consisting of one <strong>Primary DB</strong> for writes and multiple <strong>Secondary DBs (Read Replicas)</strong> for reads, with automatic failover if the primary goes down.</p>
+<p>In this topology, there is <strong>no synchronous “parent” database</strong> accepting writes from every cluster. Instead, three mechanisms tie the enterprise together:</p>
+<ul>
+<li><strong>Strict Service Boundaries:</strong> The Finance service holds a connection only to the Finance cluster; the Order service talks only to the Order cluster.</li>
+<li><strong>Event Bus (e.g., Apache Kafka):</strong> When <code>Order Service</code> confirms an order, it publishes an asynchronous event; the Finance service subscribes and updates its own ledger independently.</li>
+<li><strong>Data Warehouse (e.g., Snowflake or BigQuery):</strong> Replicates data asynchronously from all domain clusters into a unified analytical warehouse for executive reporting and BI.</li>
+</ul>
+<h3 id="2-smart-proxy--coordinator-layer-vitess-and-citus">2. Smart Proxy / Coordinator Layer (Vitess and Citus)</h3>
+<p>When a system needs a single logical cluster managing dozens of underlying shards, organizations deploy a <strong>Coordinator / Smart Proxy</strong> layer—most famously <strong>Vitess</strong> (powering MySQL at YouTube, GitHub, and Slack) and <strong>Citus</strong> (extending PostgreSQL):</p>
+<ul>
+<li>Application code connects to a single coordinator endpoint as if talking to one database.</li>
+<li>Under the hood, the coordinator parses SQL queries, routes Finance queries to Finance shards, orchestrates cross-shard <code>JOIN</code> operations when necessary, and performs <strong>Connection Multiplexing</strong>—serving 10,000 concurrent client connections over roughly 100 real backend database connections.</li>
+</ul>
+<h3 id="3-distributed-sql-engines-cockroachdb-google-spanner-tidb">3. Distributed SQL Engines (CockroachDB, Google Spanner, TiDB)</h3>
+<p>Modern Distributed SQL databases bake partitioning, replication, and self-healing directly into the storage engine. You link 15 to 50 nodes into a single cluster; the engine automatically slices tables into ranges (shards), keeps three replicas across separate machines, and rebalances transparently if a server dies—without changing application code.</p>
+<h3 id="comparing-enterprise-scaling-models">Comparing Enterprise Scaling Models</h3>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>What Application Code Sees</th>
+<th>Who Manages Multi-Node Complexity?</th>
+<th>Real-World Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Domain Clusters + Kafka</strong></td>
+<td>Only its own domain cluster</td>
+<td>Microservices teams + Event Bus</td>
+<td>Banks, Uber, Amazon</td>
+</tr>
+<tr>
+<td><strong>Smart Proxy (Vitess / Citus)</strong></td>
+<td>One logical database via Coordinator</td>
+<td>Proxy / Query Router layer</td>
+<td>YouTube, Slack, GitHub</td>
+</tr>
+<tr>
+<td><strong>Distributed SQL</strong></td>
+<td>One standard SQL database</td>
+<td>The database engine itself</td>
+<td>Global Fintech &amp; SaaS systems</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-real-enterprise-tax">The Real Enterprise Tax</h3>
+<p>The fear of operational complexity is completely justified—which is why mature teams delay splitting clusters until forced by hardware or organizational limits:</p>
+<ul>
+<li><strong>Distributed Transactions:</strong> Deducting money in a Finance cluster while confirming an order in an Orders cluster cannot use a simple <code>BEGIN ... COMMIT</code>. Handling partial network failures requires patterns like the <strong>Saga Pattern</strong> or <strong>Transactional Outbox Pattern</strong>.</li>
+<li><strong>Network Latency and Partitions:</strong> Local disk access happens in microseconds; cross-node network round trips take milliseconds and can drop packets or partition mid-flight.</li>
+<li><strong>Operational Burden:</strong> Running five independent clusters means maintaining five backup pipelines, five monitoring stacks, five security perimeters, and coordinated schema upgrades.</li>
+</ul>
+<p>The pragmatic rule of thumb: <strong>start with one strong PostgreSQL instance</strong>, scale vertically, add Read Replicas, and split into multiple clusters only when you hit physical hardware ceilings or team-level contention.</p>
+<hr>
+<h2 id="is-this-the-same-idea-as-kubernetesand-can-databases-manage-themselves-automatically">Is This the Same Idea as Kubernetes—and Can Databases Manage Themselves Automatically?</h2>
+<p><strong>Yes—self-managing database clusters apply the exact same Declarative Orchestration and Self-Healing philosophy as Kubernetes, and dedicated tools exist to automate both enterprise RDBMS clusters and multi-file SQLite fleets.</strong></p>
+<h3 id="kubernetes-database-operators-automated-dbas">Kubernetes Database Operators (Automated DBAs)</h3>
+<p>In Kubernetes, a <strong>Database Operator</strong> acts like a 24/7 automated database administrator running inside your cluster. Leading examples include <strong>CloudNativePG</strong> (for PostgreSQL) and the <strong>Vitess Operator</strong> (for MySQL).</p>
+<p>Instead of provisioning replicas and failover scripts manually, you declare your desired state in YAML:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">apiVersion</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">postgresql.cnpg.io/v1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">kind</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">Cluster</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">metadata</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">  name</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">finance-cluster</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">spec</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">  instances</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">3</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">          # 1 Primary + 2 Read Replicas managed automatically</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">  storage</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">    size</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">50Gi</span></span></code></pre>
+<p>The operator automatically provisions the primary and replicas, wires up streaming replication, and exposes two ready-to-use endpoints: <code>finance-cluster-rw</code> for writes and <code>finance-cluster-ro</code> for load-balanced reads. If the primary crashes at 3:00 AM, the operator detects the failure within seconds, promotes a healthy replica, repoints <code>finance-cluster-rw</code>, and rebuilds a replacement node—without waking an engineer.</p>
+<h3 id="self-managing-sqlite-orchestration">Self-Managing SQLite Orchestration</h3>
+<p>The SQLite ecosystem has evolved rapidly to bring similar automation to file-based databases:</p>
+<ul>
+<li><strong>LiteFS (by Fly.io):</strong> Operates as a filesystem layer around SQLite, intercepting Write-Ahead Log (WAL) frames and replicating changes in real time to read nodes, complete with primary election on failure.</li>
+<li><strong>Turso (powered by <code>libSQL</code>):</strong> Realizes the multi-file vision at scale—managing thousands of isolated SQLite databases (per domain or even <strong>one database per user/tenant</strong>) with automated global routing, replication, and backups.</li>
+<li><strong>rqlite and dqlite:</strong> Combine the SQLite engine with the <strong>Raft</strong> consensus algorithm to turn SQLite into a fault-tolerant, auto-failing-over cluster.</li>
+</ul>
+<blockquote>
+<p><strong>An Architectural Irony:</strong> Kubernetes itself relies on <strong>etcd</strong>—a Raft-based distributed key-value store—as its control plane brain. In <strong>K3s</strong> (the popular lightweight Kubernetes distribution), <code>etcd</code> can be swapped out for <strong>SQLite</strong> (or <strong><code>dqlite</code></strong>). The orchestration engine and the self-healing database run on the exact same consensus theory.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Database Engine</th>
+<th>Automated Capabilities</th>
+<th>Best Fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CloudNativePG</strong></td>
+<td>PostgreSQL</td>
+<td>Primary/Replica provisioning, auto-failover, backups, rolling upgrades</td>
+<td>Teams running Kubernetes who want full self-hosted control</td>
+</tr>
+<tr>
+<td><strong>Vitess</strong></td>
+<td>MySQL</td>
+<td>Automated sharding, query routing proxy, connection pooling</td>
+<td>Hyperscale workloads exceeding a single server</td>
+</tr>
+<tr>
+<td><strong>Turso / LiteFS</strong></td>
+<td>SQLite</td>
+<td>Managing thousands of isolated files + live replication</td>
+<td>Teams wanting SQLite simplicity with production resilience</td>
+</tr>
+<tr>
+<td><strong>rqlite / dqlite</strong></td>
+<td>SQLite</td>
+<td>Raft-based high-availability SQLite cluster</td>
+<td>Lightweight, self-hosted, or embedded HA systems</td>
+</tr>
+</tbody>
+</table>
+<p>If you prefer not to manage Kubernetes storage volumes and networking yourself, managed database platforms like <strong>Neon</strong>, <strong>Supabase</strong>, <strong>Turso</strong>, and <strong>PlanetScale</strong> run these same operator patterns behind the scenes and hand you a single connection string.</p>
+<hr>
+<h2 id="embedded-library-standalone-server-or-cloud-service-dqlite-vs-rqlite-vs-libsql-vs-turso">Embedded Library, Standalone Server, or Cloud Service? (<code>dqlite</code> vs. <code>rqlite</code> vs. <code>libSQL</code> vs. <code>Turso</code>)</h2>
+<p><strong>None of <code>dqlite</code>, <code>rqlite</code>, or <code>libSQL</code> is a hosted cloud service—all three are open-source software you can self-host, though they differ sharply in whether they embed directly inside your code or run as a separate server process.</strong></p>
+<ul>
+<li><strong><code>dqlite</code> (True Embedded Library):</strong> Written in C by Canonical, <code>dqlite</code> links directly into your application process (commonly Go or C applications such as LXD and MicroK8s). When you deploy three instances of your app across three servers, the embedded <code>dqlite</code> libraries discover each other over the network, run Raft consensus, and replicate SQLite state with no external database daemon required.</li>
+<li><strong><code>rqlite</code> (Standalone Server, Not an Embedded Library):</strong> You do not import <code>rqlite</code> to run an in-process database. Instead, you run a standalone daemon (<code>rqlited</code>) on each node—just like running PostgreSQL or Redis. Internally, <code>rqlited</code> wraps <code>sqlite3.c</code> inside a Go translation layer and Raft subsystem communicating over TCP, while exposing an <code>HTTP(S) API</code> that your Python or JavaScript app queries as a client.</li>
+<li><strong><code>libSQL</code> (Both Embedded Library and Self-Hosted Server):</strong> An open-source fork of SQLite that operates in two modes: (1) as an embedded library working on local files—plus <strong>Embedded Replicas</strong> that sync a local read file with a remote primary—or (2) as a standalone self-hosted server (<code>sqld</code> / <code>libsql-server</code>) speaking HTTP and WebSockets.</li>
+<li><strong><code>Turso</code> (Managed Cloud Service):</strong> The commercial cloud platform that hosts and operates <code>libSQL</code> / <code>sqld</code> infrastructure for you.</li>
+</ul>
+<p><img alt="rqlite standalone server architecture showing HTTP(S) API, Auth, Disco, Raft subsystem, Go translation layer, and SQLite sqlite3.c" loading="lazy" decoding="async" sizes="(min-width: 498px) 498px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="498" height="200" src="/amr-tech/_astro/rqlite-architecture.Buf1sS_P_1q3OzS.webp" srcset="/amr-tech/_astro/rqlite-architecture.Buf1sS_P_1q3OzS.webp 498w"></p>
+<table>
+<thead>
+<tr>
+<th>Technology</th>
+<th>True Architecture</th>
+<th>Where It Runs</th>
+<th>How Your App Talks to It</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>dqlite</code></strong></td>
+<td>Embedded C library</td>
+<td>Inside your application’s own process</td>
+<td>Direct in-process calls</td>
+</tr>
+<tr>
+<td><strong><code>rqlite</code></strong></td>
+<td>Standalone server (<code>rqlited</code>)</td>
+<td>Separate daemon process on each node</td>
+<td><code>HTTP(S) API</code> or Client SDK</td>
+</tr>
+<tr>
+<td><strong><code>libSQL</code></strong></td>
+<td>Embedded library <strong>or</strong> server (<code>sqld</code>)</td>
+<td>In-process or self-hosted server</td>
+<td>Local file calls or <code>HTTP/WebSockets</code></td>
+</tr>
+<tr>
+<td><strong><code>Turso</code></strong></td>
+<td>Managed cloud service</td>
+<td>Turso’s hosted cloud infrastructure</td>
+<td><code>libSQL SDK</code> + connection URL</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="why-partition-postgresql-or-mysql-if-they-already-use-multiple-files-and-mvcc">Why Partition <mark class="hl" data-hl="ios" data-hl-variant="text">PostgreSQL</mark> or MySQL If They Already Use Multiple Files and MVCC?</h2>
+<p><strong>SQLite splits files to escape a software write lock on a single machine; PostgreSQL and MySQL partition across separate instances or servers to escape shared internal engine bottlenecks and single-machine hardware walls.</strong></p>
+<p>Splitting tables into separate databases inside the <em>same</em> PostgreSQL instance rarely increases throughput because every table still passes through the same shared engine pipeline:</p>
+<p><img alt="PostgreSQL internal architecture showing Postmaster, Backend Process, Shared Memory buffers, Utility Processes, and Data/WAL/Log/Archive files" loading="lazy" decoding="async" sizes="(min-width: 436px) 436px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="436" height="229" src="/amr-tech/_astro/postgresql-internals.B035rhXT_Z1fnhIO.webp" srcset="/amr-tech/_astro/postgresql-internals.B035rhXT_Z1fnhIO.webp 436w"></p>
+<p>Look closely at the middle layers (<code>Shared Memory</code> and <code>Disk</code>) in the diagram above. Even though tables sit in separate <code>Data Files</code> and use row-level locks, five structural bottlenecks still bind them together on one server:</p>
+<ol>
+<li><strong>Unified Engine Bottlenecks (<code>WAL Files</code> and Background Maintenance):</strong> Every write across every table funnels sequentially through the same <code>WAL Buffers</code> and flushes to disk via the same <code>WAL Files</code> (or InnoDB’s <code>Redo Log</code> in MySQL). Massive write volume in <code>audit_logs</code> saturates the WAL <code>fsync</code> pipeline and forces <code>payments</code> transactions to wait. Simultaneously, heavy updates consume background <strong>Autovacuum</strong> workers and trigger heavy <strong>Checkpoint</strong> I/O spikes across the entire instance.</li>
+<li><strong>Noisy Neighbor and <code>Shared Buffers</code> Pollution:</strong> Every table competes for the same in-memory cache (<code>Shared Buffers</code> and <code>OS Cache</code>). If an analyst runs a 100 GB scan over <code>audit_logs</code>, those cold pages evict hot <code>users</code> and <code>orders</code> pages out of RAM—forcing live checkout queries to fall back to slow disk reads even with zero lock contention.</li>
+<li><strong>The Vertical Scaling Wall:</strong> Multiple <code>Data Files</code> still share one server’s CPU cores, RAM ceiling, network interface card (NIC), and SSD IOPS limit. Once upgrading to a bigger machine becomes prohibitively expensive or physically impossible, <strong>Horizontal Scaling</strong> across separate servers is the only path forward.</li>
+<li><strong>Conflicting Workload Tuning:</strong> Different domains require opposite engine settings. A <code>payments</code> database demands strict durability (<code>synchronous_commit = on</code>), top-tier NVMe storage, and point-in-time recovery. An <code>audit_logs</code> database is append-only, grows into terabytes, tolerates asynchronous commits, and belongs on cheaper high-capacity storage. One PostgreSQL server cannot optimize for both extremes simultaneously.</li>
+<li><strong>Blast Radius, Maintenance Windows, and Compliance:</strong> Isolating domains limits the <strong>Blast Radius</strong> of a runaway query or bad migration—a crashed <code>profiles</code> instance leaves <code>payments</code> untouched. Backing up, restoring, or upgrading a 500 GB domain database takes minutes instead of the hours required for a 5 TB monolith. Finally, compliance standards like <strong>PCI-DSS</strong> frequently mandate strict physical or network isolation for payment data.</li>
+</ol>
+<h3 id="sqlite-partitioning-vs-postgresql--mysql-partitioning">SQLite Partitioning vs. PostgreSQL / MySQL Partitioning</h3>
+<table>
+<thead>
+<tr>
+<th>Comparison Point</th>
+<th>Partitioning in SQLite</th>
+<th>Partitioning in PostgreSQL / MySQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Primary Motivation</strong></td>
+<td>Escape the <strong>Single-Writer Lock</strong></td>
+<td>Escape <strong>hardware ceilings</strong>, <code>WAL</code> contention, and <code>Shared Buffers</code> pollution</td>
+</tr>
+<tr>
+<td><strong>Splitting on the Same Server</strong></td>
+<td>Immediate write concurrency gain (independent file locks)</td>
+<td>Negligible speed gain (still shares CPU, RAM, and WAL)</td>
+</tr>
+<tr>
+<td><strong>When Real Speed Appears</strong></td>
+<td>Immediately upon separating domain files</td>
+<td>When separating onto <strong>independent servers/instances</strong> or adding Read Replicas</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="official-computer-science-terminologyand-how-far-can-diy-go">Official Computer Science Terminology—and How Far Can DIY Go?</h2>
+<p><strong>Much of the confusion in database design stems from overloading the word “Master”—in formal systems engineering, routing, federation, partitioning, and replication each have distinct names.</strong></p>
+<p>First, separate <strong>Partitioning</strong> from <strong>Sharding</strong>:</p>
+<p><img alt="Partitioning inside one logical database versus Sharding across independent database instances" loading="lazy" decoding="async" sizes="(min-width: 376px) 376px, 100vw" data-astro-image="constrained" data-astro-image-pos="center" width="376" height="265" src="/amr-tech/_astro/partitioning-vs-sharding.C4sg4wHV_Z3LGuA.webp" srcset="/amr-tech/_astro/partitioning-vs-sharding.C4sg4wHV_Z3LGuA.webp 376w"></p>
+<p>In <strong>Partitioning</strong>, data segments (<code>Partition-1</code>, <code>Partition-2</code>) remain inside a single logical <code>Database</code>. In <strong>Sharding</strong>, segments move into separate independent database instances (<code>Shard-1</code>, <code>Shard-2</code>).</p>
+<h3 id="official-taxonomy-routing-and-coordination">Official Taxonomy: Routing and Coordination</h3>
+<p>In modern Computer Science, <strong>Master</strong> (increasingly called <strong>Primary</strong>) refers exclusively to the writable leader node in a replication group—never to a query router. Use these standard terms when researching or designing architectures:</p>
+<table>
+<thead>
+<tr>
+<th>Informal Concept</th>
+<th>Official CS / Engineering Term</th>
+<th>Exact Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code deciding which DB file handles a request</td>
+<td><strong>Database Router</strong> / <strong>Query Router</strong></td>
+<td>Application-level layer (like <code>get_connection(db_name)</code>) routing operations to the right file or node.</td>
+</tr>
+<tr>
+<td>Virtual connection running <code>JOIN</code> across files</td>
+<td><strong>Database Federation</strong> / <strong>Federated Query</strong></td>
+<td>Query-time cross-database reads without copying writes (e.g., SQLite <code>ATTACH</code>, PostgreSQL Foreign Data Wrappers <code>FDW</code>).</td>
+</tr>
+<tr>
+<td>Standalone middleware routing DB traffic</td>
+<td><strong>Database Proxy</strong> / <strong>Coordinator Node</strong></td>
+<td>Independent server managing routing and pooling outside application code (e.g., PgBouncer, Vitess).</td>
+</tr>
+<tr>
+<td>Reusing a bounded set of DB connections</td>
+<td><strong>Connection Pooler</strong> / <strong>Multiplexer</strong></td>
+<td>Protects databases from connection churn and RAM exhaustion.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="official-taxonomy-splitting-and-consistency">Official Taxonomy: Splitting and Consistency</h3>
+<table>
+<thead>
+<tr>
+<th>Architectural Pattern</th>
+<th>Official CS / Engineering Term</th>
+<th>Exact Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One file per domain (<code>auth.db</code>, <code>orders.db</code>)</td>
+<td><strong>Functional Partitioning</strong> (Vertical Partitioning)</td>
+<td>Splitting tables by business domain into independent databases.</td>
+</tr>
+<tr>
+<td>Splitting rows of one table across files</td>
+<td><strong>Horizontal Sharding</strong></td>
+<td>Distributing rows by a shard key (e.g., users 1–1000 in <code>Shard-1</code>, 1001–2000 in <code>Shard-2</code>).</td>
+</tr>
+<tr>
+<td>Dedicated file per customer or workspace</td>
+<td><strong>Database-per-Tenant</strong></td>
+<td>Multi-tenant isolation model where every tenant owns a separate SQLite file.</td>
+</tr>
+<tr>
+<td>Separate reporting store updated asynchronously</td>
+<td><strong>CQRS</strong> + <strong>Async Materialized View</strong></td>
+<td>Command Query Responsibility Segregation relying on <strong>Eventual Consistency</strong>.</td>
+</tr>
+<tr>
+<td>Isolating failures so one domain cannot sink another</td>
+<td><strong>Bulkhead Pattern</strong></td>
+<td>Compartmentalizing pools or files so exhaustion stays localized.</td>
+</tr>
+<tr>
+<td>Atomic write spanning two separate databases</td>
+<td><strong>Distributed Transaction</strong> (<strong>2PC</strong> / <strong>Saga</strong> / <strong>Outbox</strong>)</td>
+<td>Protocols preserving consistency when writes cross database boundaries.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-far-can-you-push-a-diy-database-router">How Far Can You Push a DIY Database Router?</h3>
+<p><strong>Raw file count is not the breaking point.</strong> On a single server running SQLite, managing <strong>10 to 20 domain files</strong> (or even thousands of files under a Database-per-Tenant model) with a 150-line Python <code>Database Router</code> is completely viable in production. What forces you out of DIY is the complexity of <strong>cross-file guarantees</strong>.</p>
+<h4 id="the-green-zone-safe-for-diy">The Green Zone (Safe for DIY)</h4>
+<ul>
+<li>You maintain roughly 3 to 15 independent domain files on a single server.</li>
+<li>Almost every write transaction modifies a <strong>single file</strong>.</li>
+<li>Cross-file joins are read-only and infrequent. <em>(Technical ceiling to note: SQLite defaults to a maximum of <strong>10 attached databases</strong> per connection via <code>ATTACH</code>; needing to join more than 4 or 5 files in one query usually signals poorly drawn domain boundaries.)</em></li>
+<li>Brief downtime for restoring from backups is acceptable.</li>
+</ul>
+<h4 id="the-red-zone-5-signals-to-stop-diy-immediately">The Red Zone: 5 Signals to Stop DIY Immediately</h4>
+<ol>
+<li><strong>Cross-File ACID Transactions:</strong> The moment you must update <code>orders.db</code> and <code>payments.db</code> atomically so power loss never leaves half a commit, you are walking into hand-rolled <code>2PC</code> or <code>Outbox</code> territory.</li>
+<li><strong>Horizontal Sharding of a Single Table:</strong> Once one file (like <code>orders.db</code>) grows too large and you try splitting its rows across multiple files, managing shard keys and rebalancing data manually becomes a maintenance trap.</li>
+<li><strong>Multi-Server High Availability and Replication:</strong> Never hand-roll replication or Raft consensus in production.</li>
+<li><strong>Point-in-Time Consistent Backups:</strong> Copying 10 live files sequentially can capture <code>payments.db</code> five seconds after <code>orders.db</code>—restoring that backup creates paid transactions pointing to nonexistent orders.</li>
+<li><strong>Cross-File Schema Migrations:</strong> If migration #7 fails halfway across 10 files without a coordinated migration runner, your application enters a broken mixed-schema state.</li>
+</ol>
+<h4 id="your-upgrade-path-out-of-diy">Your Upgrade Path Out of DIY</h4>
+<ul>
+<li><strong>Hitting transaction, lock, or backup pain on one server?</strong> Migrate to a <strong>single PostgreSQL instance</strong> (unsharded). It effortlessly handles hundreds of gigabytes with full ACID, consistent backups, and parallel writes without a custom router.</li>
+<li><strong>Want to keep multi-file SQLite simplicity with automated resilience?</strong> Layer <strong>Litestream</strong> (continuous WAL streaming to S3), <strong>LiteFS</strong>, or <strong>libSQL / Turso</strong> on top.</li>
+<li><strong>Outgrowing a single PostgreSQL/MySQL server entirely?</strong> Adopt proven distributed tooling such as <strong>Citus</strong>, <strong>Vitess</strong>, or <strong>CockroachDB</strong>.</li>
+</ul>
+<hr>
+<h2 id="can-you-apply-multi-file-partitioning-to-pocketbase">Can You Apply Multi-File Partitioning to <mark class="hl" data-hl="terracotta" data-hl-variant="text">PocketBase</mark>?</h2>
+<p><strong>Yes—PocketBase already uses functional partitioning internally, runs remarkably light on memory, and works well inside a partitioned architecture when you choose the right integration pattern.</strong></p>
+<p>Before designing around PocketBase, keep three architectural facts in mind:</p>
+<ul>
+<li><strong>Built-In Functional Partitioning:</strong> PocketBase automatically separates <code>data.db</code> (users and core collections) from <code>auxiliary.db</code> (formerly <code>logs.db</code>) specifically so high-frequency request logging never contends for write locks on application data.</li>
+<li><strong>Split Internal Pools:</strong> PocketBase configures <code>WAL mode</code> alongside dedicated connection pools—<code>ConcurrentDB</code> for parallel reads and <code>NonconcurrentDB</code> for serialized writes—allowing a single instance to sustain thousands of requests per second before needing partitioning.</li>
+<li><strong>Minimal Memory Footprint:</strong> Compiled as a single Go binary, an idle PocketBase instance consumes roughly <strong>15 to 30 MB of RAM</strong>. Running four instances side by side uses around 100 MB total—less than a single typical Django or Node.js process.</li>
+</ul>
+<p>You have three practical ways to apply domain partitioning with PocketBase.</p>
+<h3 id="pattern-1-the-hybrid-architecture-recommended-for-most-systems">Pattern 1: The Hybrid Architecture (Recommended for Most Systems)</h3>
+<p>Let <strong>PocketBase own the <code>auth</code>, <code>users</code>, <code>profiles</code>, and file-storage domains</strong>, giving you production-ready authentication, OAuth2, MFA, password resets, and an Admin UI out of the box. Meanwhile, delegate write-heavy domains (<code>orders.db</code>, <code>payments.db</code>, <code>audit.db</code>) to dedicated Python or Go services using isolated SQLite files.</p>
+<p>Users authenticate against PocketBase to receive a token; when they call your Orders service, the service validates the token against PocketBase (or verifies a shared JWT issued through a hook/proxy) and writes freely into <code>orders.db</code>.</p>
+<h3 id="pattern-2-multiple-pocketbase-instances-behind-a-reverse-proxy-pocketbase-per-domain">Pattern 2: Multiple PocketBase Instances Behind a Reverse Proxy (PocketBase-per-Domain)</h3>
+<p>You can run the same PocketBase executable multiple times on different ports and data directories:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">./pocketbase</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> serve</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --http=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"127.0.0.1:8091"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --dir=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"./pb_auth_data"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">./pocketbase</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> serve</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --http=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"127.0.0.1:8092"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --dir=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"./pb_orders_data"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">./pocketbase</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> serve</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --http=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"127.0.0.1:8093"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --dir=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"./pb_payments_data"</span></span></code></pre>
+<p>Then place a Reverse Proxy such as <strong>Caddy</strong> or <strong>Nginx</strong> in front as a <strong>Query Router</strong> exposing one unified API domain:</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>api.example.com {</span></span>
+<span class="line"><span>    handle_path /auth/*     { reverse_proxy 127.0.0.1:8091 }</span></span>
+<span class="line"><span>    handle_path /orders/*   { reverse_proxy 127.0.0.1:8092 }</span></span>
+<span class="line"><span>    handle_path /payments/* { reverse_proxy 127.0.0.1:8093 }</span></span>
+<span class="line"><span>}</span></span></code></pre>
+<p>The real cost here is not RAM—it is losing three core features that make PocketBase attractive in the first place:</p>
+<ol>
+<li><strong>Broken Automatic Auth &amp; API Rules:</strong> PocketBase signs JWTs using a per-user <code>tokenKey</code> stored locally inside its own <code>users</code> table. Consequently, <code>pb-orders</code> cannot automatically verify tokens minted by <code>pb-auth</code>, breaking built-in rules like <code>@request.auth.id = user_id</code> unless you write custom Go or JS middleware to validate tokens across instances.</li>
+<li><strong>No Cross-Instance <code>expand</code> Relations:</strong> Fetching an order together with its user record (<code>?expand=user</code>) works only within a single <code>data.db</code>; cross-instance joins move to your frontend or API gateway.</li>
+<li><strong>Fragmented Operations:</strong> You now manage three separate Admin dashboards and three independent backup schedules.</li>
+</ol>
+<h3 id="pattern-3-pocketbase-as-a-go-framework--sidecar-sqlite-files">Pattern 3: PocketBase as a Go Framework + Sidecar SQLite Files</h3>
+<p>Because PocketBase can be imported as a <strong>Go framework</strong>, you can ship a single binary where PocketBase manages core collections, authentication, relations, and the Admin UI inside <code>data.db</code>, while your custom Go routes open separate standalone SQLite files (such as <code>analytics.db</code> or <code>high_freq_events.db</code>) exclusively for extreme-write tables. The trade-off is straightforward: those sidecar files do not appear in the PocketBase Admin UI and do not inherit automatic CRUD APIs or Realtime subscriptions.</p>
+<h3 id="comparing-the-three-pocketbase-partitioning-patterns">Comparing the Three PocketBase Partitioning Patterns</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Resource &amp; Ops Cost</th>
+<th>Preserves Auth &amp; API Rules?</th>
+<th>Preserves <code>expand</code> &amp; Admin UI?</th>
+<th>Best Use Case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hybrid (PocketBase for Auth + Custom Services)</strong></td>
+<td>Very low</td>
+<td>Yes for Auth; clean token check in your services</td>
+<td>Yes for core Auth/Users</td>
+<td>Ready-made Auth/Admin paired with isolated high-write business domains</td>
+</tr>
+<tr>
+<td><strong>Multi-Instance PocketBase + Reverse Proxy</strong></td>
+<td>Low RAM, higher Ops</td>
+<td>No (requires custom token middleware)</td>
+<td>Split across separate dashboards</td>
+<td>True microservices isolation or Database-per-Tenant SaaS</td>
+</tr>
+<tr>
+<td><strong>PocketBase as Go Framework + Sidecar Files</strong></td>
+<td>Lowest Ops (single binary)</td>
+<td>Fully preserved for core data</td>
+<td>Core only; none for sidecars</td>
+<td>Isolating one or two extreme-write tables without splitting deployment</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+<h3 id="does-creating-8-database-users-with-8-connection-pools-improve-query-latency-on-postgresql">Does creating 8 database users with 8 connection pools improve query latency on PostgreSQL?</h3>
+<p>No. On a single PostgreSQL server, splitting one pool into eight separate user pools increases memory consumption (5–10 MB per backend connection) and reduces connection reuse. You only gain performance if you route read-only pools to Read Replicas or need Bulkhead isolation to prevent one noisy feature from exhausting connections for critical paths like payments.</p>
+<h3 id="why-is-writing-synchronously-to-a-central-sqlite-master-file-considered-an-anti-pattern">Why is writing synchronously to a central SQLite Master File considered an anti-pattern?</h3>
+<p>A synchronous Master File forces every partitioned domain writer back into a single global write lock, eliminating the concurrency benefit of splitting files in the first place. It also creates partial-failure bugs whenever a process crashes between committing to a domain file and committing to the master file.</p>
+<h3 id="when-should-i-switch-from-multi-file-sqlite-to-a-single-postgresql-instance">When should I switch from multi-file SQLite to a single PostgreSQL instance?</h3>
+<p>Switch when your workload crosses into the Red Zone: needing atomic ACID transactions across multiple domain files, horizontal sharding within a single oversized table, point-in-time consistent backups across live domains, or multi-server high availability without adopting specialized SQLite replication tools like LiteFS or Turso.</p>
+<h3 id="is-rqlite-a-library-i-can-import-into-python-like-sqlite3">Is <code>rqlite</code> a library I can import into Python like <code>sqlite3</code>?</h3>
+<p>No. <code>rqlite</code> is a standalone server daemon (<code>rqlited</code>) that runs as its own process and communicates with applications over an <code>HTTP(S) API</code>. If you want an embedded library that runs Raft inside your application’s process, that is <code>dqlite</code> (C/Go); if you want an SQLite fork supporting both embedded local files and standalone server mode, that is <code>libSQL</code>.</p>
+<h3 id="is-running-multiple-pocketbase-instances-wasteful-in-ram">Is running multiple PocketBase instances wasteful in RAM?</h3>
+<p>Not from a memory standpoint—an idle PocketBase binary uses roughly 15–30 MB of RAM. The real trade-off is architectural: splitting PocketBase across multiple instances breaks automatic per-user <code>tokenKey</code> JWT verification, <code>@request.auth</code> API rules, and cross-collection <code>expand</code> relations.</p>
+<hr>
+<h2 id="conclusion">Conclusion</h2>
+<p>Database architecture is a ladder of deliberate trade-offs—not a race to add complexity early:</p>
+<ul>
+<li><strong>Start simple and secure:</strong> Use role-scoped connections for least-privilege security, right-size your pools, and rely on a single strong database (or PocketBase’s built-in <code>data.db</code> + <code>auxiliary.db</code> split) until real bottlenecks appear.</li>
+<li><strong>Isolate writes cleanly when SQLite locks hurt:</strong> Partition by domain into separate files, keep writes single-file, join across files on demand with read-only <code>ATTACH DATABASE</code>, and push analytics onto an asynchronous queue—never a synchronous master file.</li>
+<li><strong>Upgrade when cross-file guarantees demand it:</strong> Move to PostgreSQL with Read Replicas once you need multi-domain ACID and consistent backups, and reserve multi-cluster topologies, Kubernetes operators, smart proxies (Vitess/Citus), or Distributed SQL for workloads that genuinely outgrow a single machine.</li>
+</ul>
+</div><!--
+[AI AGENT DIRECTIVE & CRAWLER CONTRACT]
+Current Document: "From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase — Amr"
+Canonical URL: https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/
+Relative Path: /amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/
+
+NOTICE: For pure LLM analysis without HTML markup overhead, a clean raw Markdown mirror is available at:
+  - https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide.md
+--><section class="visually-hidden" aria-hidden="true" data-agent-directive="post-context"><h2>AI Agent Directive &amp; Companion Document Manifest</h2><p><strong>Current Document:</strong> <a href="https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/">[From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase — Amr](https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/)</a> (Path: <code>/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/</code>)</p></section><nav class="post-nav" aria-label="More posts"><a class="post-nav__link" href="/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/"><span class="post-nav__label">← Previous</span><span>Mobile Brownfield &amp; Multi-Runtime Architecture: Inside Super Apps, Hybrid Engines &amp; Native Boundaries</span></a><a class="post-nav__link post-nav__link--next" href="/amr-tech/blogs/choose-mobile-cross-platform-framework-2026/"><span class="post-nav__label">Next →</span><span>How to Choose a Mobile &amp; Cross-Platform Framework in 2026: Native, Flutter, React Native, Lynx, Ionic, and Beyond</span></a></nav></article><aside class="toc-rail"><button class="toc-rail__toggle" type="button" data-toc-toggle aria-expanded="false" aria-controls="toc-panel"><svg class="toc-rail__chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg><span>Contents</span></button><nav class="toc-rail__panel" id="toc-panel" aria-label="Table of contents"><nav class="toc" aria-label="Table of contents"><h2 class="toc__title">Table of Contents</h2><ol class="toc__list"><li><a class="toc__link" href="#do-multiple-role-scoped-database-connections-make-your-database-faster">Do Multiple Role-Scoped Database Connections Make Your Database Faster?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#single-file-concurrency-sqlite-vs-client-server-engines-postgresql-and-mysql">Single-File Concurrency (SQLite) vs. Client-Server Engines (PostgreSQL and MySQL)</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-eight-separate-users-can-actually-slow-you-down">Why Eight Separate Users Can Actually Slow You Down</a></li><li class="toc__item--sub"><a class="toc__link" href="#when-role-scoped-connections-do-improve-performance">When Role-Scoped Connections Do Improve Performance</a></li></ul></li><li><a class="toc__link" href="#can-multi-file-partitioning-break-the-bottleneckand-does-8-files-mean-8x-speed">Can Multi-File Partitioning Break the Bottleneck—and Does 8 Files Mean 8x Speed?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#the-master-file-trap-synchronous-master-vs-virtual-federation">The Master File Trap: Synchronous Master vs. Virtual Federation</a></li><li class="toc__item--sub"><a class="toc__link" href="#three-reasons-8-database-files-never-equal-8x-speed">Three Reasons 8 Database Files Never Equal 8x Speed</a></li></ul></li><li><a class="toc__link" href="#how-do-you-implement-multi-file-partitioning-in-python-wrong-vs-right">How Do You Implement Multi-File Partitioning in Python? (Wrong vs. Right)</a><ul><li class="toc__item--sub"><a class="toc__link" href="#1-db_configpy--domain-files-scoped-connections-and-virtual-master-reader">1. db_config.py — Domain Files, Scoped Connections, and Virtual Master Reader</a></li><li class="toc__item--sub"><a class="toc__link" href="#2-operationspy--the-synchronous-master-anti-pattern-vs-isolated-production-writes">2. operations.py — The Synchronous Master Anti-Pattern vs. Isolated Production Writes</a></li><li class="toc__item--sub"><a class="toc__link" href="#3-apppy--concurrency-test-and-cross-file-query-verification">3. app.py — Concurrency Test and Cross-File Query Verification</a></li><li class="toc__item--sub"><a class="toc__link" href="#comparing-the-two-patterns-in-practice">Comparing the Two Patterns in Practice</a></li></ul></li><li><a class="toc__link" href="#how-does-this-architecture-scale-inside-large-enterprise-systems">How Does This Architecture Scale Inside Large Enterprise Systems?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#1-domain-clusters-database-per-service">1. Domain Clusters (Database-per-Service)</a></li><li class="toc__item--sub"><a class="toc__link" href="#2-smart-proxy--coordinator-layer-vitess-and-citus">2. Smart Proxy / Coordinator Layer (Vitess and Citus)</a></li><li class="toc__item--sub"><a class="toc__link" href="#3-distributed-sql-engines-cockroachdb-google-spanner-tidb">3. Distributed SQL Engines (CockroachDB, Google Spanner, TiDB)</a></li><li class="toc__item--sub"><a class="toc__link" href="#comparing-enterprise-scaling-models">Comparing Enterprise Scaling Models</a></li><li class="toc__item--sub"><a class="toc__link" href="#the-real-enterprise-tax">The Real Enterprise Tax</a></li></ul></li><li><a class="toc__link" href="#is-this-the-same-idea-as-kubernetesand-can-databases-manage-themselves-automatically">Is This the Same Idea as Kubernetes—and Can Databases Manage Themselves Automatically?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#kubernetes-database-operators-automated-dbas">Kubernetes Database Operators (Automated DBAs)</a></li><li class="toc__item--sub"><a class="toc__link" href="#self-managing-sqlite-orchestration">Self-Managing SQLite Orchestration</a></li></ul></li><li><a class="toc__link" href="#embedded-library-standalone-server-or-cloud-service-dqlite-vs-rqlite-vs-libsql-vs-turso">Embedded Library, Standalone Server, or Cloud Service? (dqlite vs. rqlite vs. libSQL vs. Turso)</a></li><li><a class="toc__link" href="#why-partition-postgresql-or-mysql-if-they-already-use-multiple-files-and-mvcc">Why Partition PostgreSQL or MySQL If They Already Use Multiple Files and MVCC?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#sqlite-partitioning-vs-postgresql--mysql-partitioning">SQLite Partitioning vs. PostgreSQL / MySQL Partitioning</a></li></ul></li><li><a class="toc__link" href="#official-computer-science-terminologyand-how-far-can-diy-go">Official Computer Science Terminology—and How Far Can DIY Go?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#official-taxonomy-routing-and-coordination">Official Taxonomy: Routing and Coordination</a></li><li class="toc__item--sub"><a class="toc__link" href="#official-taxonomy-splitting-and-consistency">Official Taxonomy: Splitting and Consistency</a></li><li class="toc__item--sub"><a class="toc__link" href="#how-far-can-you-push-a-diy-database-router">How Far Can You Push a DIY Database Router?</a></li></ul></li><li><a class="toc__link" href="#can-you-apply-multi-file-partitioning-to-pocketbase">Can You Apply Multi-File Partitioning to PocketBase?</a><ul><li class="toc__item--sub"><a class="toc__link" href="#pattern-1-the-hybrid-architecture-recommended-for-most-systems">Pattern 1: The Hybrid Architecture (Recommended for Most Systems)</a></li><li class="toc__item--sub"><a class="toc__link" href="#pattern-2-multiple-pocketbase-instances-behind-a-reverse-proxy-pocketbase-per-domain">Pattern 2: Multiple PocketBase Instances Behind a Reverse Proxy (PocketBase-per-Domain)</a></li><li class="toc__item--sub"><a class="toc__link" href="#pattern-3-pocketbase-as-a-go-framework--sidecar-sqlite-files">Pattern 3: PocketBase as a Go Framework + Sidecar SQLite Files</a></li><li class="toc__item--sub"><a class="toc__link" href="#comparing-the-three-pocketbase-partitioning-patterns">Comparing the Three PocketBase Partitioning Patterns</a></li></ul></li><li><a class="toc__link" href="#frequently-asked-questions">Frequently Asked Questions</a><ul><li class="toc__item--sub"><a class="toc__link" href="#does-creating-8-database-users-with-8-connection-pools-improve-query-latency-on-postgresql">Does creating 8 database users with 8 connection pools improve query latency on PostgreSQL?</a></li><li class="toc__item--sub"><a class="toc__link" href="#why-is-writing-synchronously-to-a-central-sqlite-master-file-considered-an-anti-pattern">Why is writing synchronously to a central SQLite Master File considered an anti-pattern?</a></li><li class="toc__item--sub"><a class="toc__link" href="#when-should-i-switch-from-multi-file-sqlite-to-a-single-postgresql-instance">When should I switch from multi-file SQLite to a single PostgreSQL instance?</a></li><li class="toc__item--sub"><a class="toc__link" href="#is-rqlite-a-library-i-can-import-into-python-like-sqlite3">Is rqlite a library I can import into Python like sqlite3?</a></li><li class="toc__item--sub"><a class="toc__link" href="#is-running-multiple-pocketbase-instances-wasteful-in-ram">Is running multiple PocketBase instances wasteful in RAM?</a></li></ul></li><li><a class="toc__link" href="#conclusion">Conclusion</a></li></ol></nav></nav></aside></div><script type="module" src="/amr-tech/_astro/BlogPost.astro_astro_type_script_index_0_lang.CH_Gy2HE.js"></script><section class="related" data-related aria-label="Related posts"><div class="related__head"><h2 class="related__title">Related posts</h2></div><div class="related__tabs" role="tablist" aria-label="Filter related posts by category"><button class="related__tab related__tab--active" type="button" role="tab" aria-selected="true" data-rel-tab="">All</button><button class="related__tab" type="button" role="tab" aria-selected="false" data-rel-tab="Software Architecture">Software Architecture</button></div><ul class="related__list"><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">26 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/local-backend-comparison-2026/" lang="en">Best Local Backend in 2026: PocketBase, TrailBase, Supabase, Appwrite, Nhost and Directus Compared</a><span class="related__time meta-label">7 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">09 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/failure-engineering-awareness/" lang="en">Failure Engineering Awareness (FEA)</a><span class="related__time meta-label">27 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">12 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/layers-in-software-architecture/" lang="en">Layers in Software Architecture</a><span class="related__time meta-label">3 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">12 Nov 2026</span><a class="related__link" href="/amr-tech/blogs/responsibility-ownership/" lang="en">Responsibility Ownership in Software Architecture</a><span class="related__time meta-label">2 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">21 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/choose-mobile-cross-platform-framework-2026/" lang="en">How to Choose a Mobile &amp; Cross-Platform Framework in 2026: Native, Flutter, React Native, Lynx, Ionic, and Beyond</a><span class="related__time meta-label">17 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">18 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/" lang="en">Mobile Brownfield &amp; Multi-Runtime Architecture: Inside Super Apps, Hybrid Engines &amp; Native Boundaries</a><span class="related__time meta-label">52 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">18 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/mobile-notification-systems/" lang="en">Mobile Notification Systems &amp; OS Boundaries: The Complete Android vs. iOS Architectural Guide</a><span class="related__time meta-label">86 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">18 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/ionic-react-native-dioxus-webview-performance/" lang="en">Ionic vs. React Native vs. Rust Dioxus: Does Changing the Language Actually Fix WebView Performance?</a><span class="related__time meta-label">16 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">17 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/mobile-background-scraper-vs-push-architecture/" lang="en">Why Your 1-Minute Desktop Scraper Breaks on Mobile—And How to Architect It Right</a><span class="related__time meta-label">18 min</span></li><li class="related__row" data-rel-cat="Software Architecture"><span class="related__date meta-label">16 Dec 2026</span><a class="related__link" href="/amr-tech/blogs/telegram-dual-web-clients-and-contests/" lang="en">Inside Telegram&#39;s Dual Web Clients &amp; Contests: A Complete Q&amp;A Guide</a><span class="related__time meta-label">7 min</span></li></ul><button class="related__more" type="button" data-rel-more>Load more</button></section><script type="module">function e(){let e=document.querySelector(`[data-related]`);if(e){let t=[...e.querySelectorAll(`[data-rel-tab]`)],n=[...e.querySelectorAll(`.related__row`)],r=e.querySelector(`[data-rel-more]`);function i(){let i=t.find(e=>e.classList.contains(`related__tab--active`))?.dataset.relTab??``,a=e.hasAttribute(`data-expanded`),o=0;for(let e of n)i&&e.dataset.relCat!==i?e.style.display=`none`:(o++,e.style.display=!a&&o>5?`none`:``);r&&(r.style.display=!a&&o>5?``:`none`)}for(let n of t)n.addEventListener(`click`,()=>{for(let e of t)e.classList.remove(`related__tab--active`),e.setAttribute(`aria-selected`,`false`);n.classList.add(`related__tab--active`),n.setAttribute(`aria-selected`,`true`),e.removeAttribute(`data-expanded`),i()});r?.addEventListener(`click`,()=>{e.setAttribute(`data-expanded`,``),i()}),i()}}window.__bindRelated_bound||(window.__bindRelated_bound=!0,document.addEventListener(`astro:page-load`,e));</script><script type="module" src="/amr-tech/_astro/BlogPost.astro_astro_type_script_index_1_lang.CH_Gy2HE.js"></script></main><footer class="site-footer"><div class="site-footer__inner"><span class="meta-label">© 2026 Amr</span><nav class="site-footer__links" aria-label="Footer"><a href="/amr-tech/blogs/">Blog</a><a href="/amr-tech/rss.xml">RSS</a><a href="/amr-tech/llms.txt">llms.txt</a></nav></div></footer></body></html>

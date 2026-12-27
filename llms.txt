@@ -9,6 +9,17 @@
 
 ## Posts & Document Collections
 
+- [The Professional IPython Notebook System: From Scratchpad to Modular Engineering Architecture](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/): v1, 2026-12-27, Software Engineering
+  - [Cell-Level Engineering: Code Folding, Modularity, Classes & Literate Documentation](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/cell-engineering-and-literate-code/)
+  - [Output Curation, Stream Control & Minimalist Visualization Design](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/output-curation-streams-and-visualization/)
+  - [Narrative Voice, Audience Adaptation, Domain Knowledge & Novel Methodologies](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/narrative-voice-domain-depth-and-storytelling/)
+  - [Multi-Notebook Architecture: Decomposition, Scaling & Hierarchical Naming Taxonomy](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/multi-notebook-architecture-and-naming-taxonomy/)
+  - [Production Notebook Templates, Navigation Anchors, Versioning & Changelogs](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/production-templates-versioning-and-changelogs/)
+  - [Data Flow, Shared Configuration, Secrets, Testing, Licensing & Gist Hosting](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/data-flow-config-secrets-testing-and-hosting/)
+  - [Interactive Aside Notebooks & Governance: When .ipynb Beats .md](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/interactive-aside-notebooks-and-governance/)
+- [Best Local Backend in 2026: PocketBase, TrailBase, Supabase, Appwrite, Nhost and Directus Compared](https://alaamer12.github.io/amr-tech/blogs/local-backend-comparison-2026/): v1, 2026-12-26, Software Architecture
+- [How to Choose a Mobile & Cross-Platform Framework in 2026: Native, Flutter, React Native, Lynx, Ionic, and Beyond](https://alaamer12.github.io/amr-tech/blogs/choose-mobile-cross-platform-framework-2026/): v1, 2026-12-21, Software Architecture
+- [From Scoped Connections to Distributed Clusters: A Complete Engineering Guide to Database Partitioning, SQLite Scaling, PostgreSQL Internals, and PocketBase](https://alaamer12.github.io/amr-tech/blogs/database-partitioning-sqlite-postgresql-pocketbase-guide/): v1, 2026-12-19, Software Architecture
 - [Mobile Brownfield & Multi-Runtime Architecture: Inside Super Apps, Hybrid Engines & Native Boundaries](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/): v1, 2026-12-18, Software Architecture
   - [Host-vs-Guest Mechanics: Packaging, Bootstrap, Shutdown, OS Identity & Background Execution](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/host-guest-mechanics-and-lifecycle/)
   - [Cross-Runtime UI Trees, Shared State Sync & Unified Styling](https://alaamer12.github.io/amr-tech/blogs/mobile-brownfield-multi-runtime-architecture/ui-trees-state-and-styling-bridges/)
