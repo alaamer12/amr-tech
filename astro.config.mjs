@@ -36,6 +36,10 @@ export default defineConfig({
   site: 'https://alaamer12.github.io',
   base: `${SITE_BASE}/`,
   trailingSlash: 'ignore',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   integrations: [
     {
       name: 'amr-dev-root-redirect',

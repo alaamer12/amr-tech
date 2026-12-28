@@ -10,6 +10,8 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: v.$radius-lg;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
   transition: border-color v.$transition-fast, transform v.$transition-fast;
 
   &:hover {

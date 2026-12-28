@@ -22,3 +22,27 @@
   margin-block-end: v.$spacing-md;
   font-weight: 400;
 }
+
+.index-load-more {
+  @include m.focus-visible;
+
+  display: block;
+  margin-inline: auto;
+  margin-block-start: v.$spacing-xl;
+  padding: v.$spacing-sm v.$spacing-lg;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: v.$radius-pill;
+  font-family: var(--font-mono);
+  font-size: v.$text-label;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color v.$transition-fast, border-color v.$transition-fast;
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}

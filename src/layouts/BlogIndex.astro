@@ -25,8 +25,9 @@ const treePosts = posts.filter((p: any) => hasMultiPageTree(p));
     <>
       <h2 class="index-section-label">Latest posts</h2>
       <div class="post-grid">
-        {posts.map((post) => <Card post={post} />)}
+        {posts.map((post, i) => <Card post={post} eager={i < 3} />)}
       </div>
+      <button class="index-load-more" type="button" data-index-more hidden>Show more posts</button>
     </>
   ) : (
     <EmptyState />

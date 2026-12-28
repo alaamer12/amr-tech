@@ -106,8 +106,19 @@ function walk(dir) {
   return files;
 }
 
+const manifestPath = path.join(STASH_DIR, 'manifest.json');
+let existingManifest = {};
+if (existsSync(manifestPath)) {
+  try {
+    existingManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  } catch {
+    existingManifest = {};
+  }
+}
+
 const mdFiles = walk(BLOGS_DIR);
-let count = 0;
+let renderedCount = 0;
+let cachedCount = 0;
 const manifest = {};
 
 for (const file of mdFiles) {
@@ -115,24 +126,41 @@ for (const file of mdFiles) {
   const matches = [...content.matchAll(/```mermaid\s*\n([\s\S]*?)\n```/g)];
   if (matches.length === 0) continue;
 
+  const srcFile = path.relative(process.cwd(), file).replace(/\\/g, '/');
+
   matches.forEach((m, idx) => {
     const code = m[1].trim();
     const hash = createHash('sha256').update(code).digest('hex').slice(0, 16);
     const id = `diagram-${hash}`;
+    const rawPath = path.join(STASH_DIR, `${id}.svg`);
+    const darkPath = path.join(STASH_DIR, `${id}-dark.svg`);
+    const lightPath = path.join(STASH_DIR, `${id}-light.svg`);
+
+    if (
+      existingManifest[id]?.hash === hash &&
+      existsSync(rawPath) &&
+      existsSync(darkPath) &&
+      existsSync(lightPath)
+    ) {
+      manifest[id] = {
+        ...existingManifest[id],
+        srcFile,
+        diagramIndex: idx + 1,
+      };
+      cachedCount++;
+      return;
+    }
 
     try {
       const rendered = render(code, { idPrefix: `pele-stash-${hash}-` });
 
       // 1. Raw stashed SVG (theme-adaptive)
-      const rawPath = path.join(STASH_DIR, `${id}.svg`);
       writeFileSync(rawPath, rendered.svg, 'utf8');
 
       // 2. Standalone Dark SVG with solid background
-      const darkPath = path.join(STASH_DIR, `${id}-dark.svg`);
       writeFileSync(darkPath, embedSolidBackground(rendered.svg, 'dark'), 'utf8');
 
       // 3. Standalone Light SVG with solid background
-      const lightPath = path.join(STASH_DIR, `${id}-light.svg`);
       writeFileSync(lightPath, embedSolidBackground(rendered.svg, 'light'), 'utf8');
 
       manifest[id] = {
@@ -140,16 +168,18 @@ for (const file of mdFiles) {
         type: rendered.type,
         width: rendered.width,
         height: rendered.height,
-        srcFile: path.relative(process.cwd(), file).replace(/\\/g, '/'),
+        srcFile,
         diagramIndex: idx + 1,
       };
 
-      count++;
+      renderedCount++;
     } catch (err) {
       console.error(`Failed to pre-render diagram in ${file}:`, err.message);
     }
   });
 }
 
-writeFileSync(path.join(STASH_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
-console.log(`[stash-diagrams] Stashed ${count} diagrams with valid XML solid backgrounds in ${path.relative(process.cwd(), STASH_DIR)}`);
+writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+console.log(
+  `[stash-diagrams] Stashed ${renderedCount + cachedCount} diagrams (${renderedCount} rendered, ${cachedCount} cached) in ${path.relative(process.cwd(), STASH_DIR)}`,
+);

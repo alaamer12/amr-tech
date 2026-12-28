@@ -72,20 +72,46 @@ export function resolveTitle(entry) {
   return cleanName(segment);
 }
 
-function gitCreatedDate(filePath) {
+let gitDatesCache = null;
+
+function normalizeRepoPath(p) {
+  const norm = p.replace(/\\/g, '/').replace(/^\.\//, '');
+  return process.platform === 'win32' ? norm.toLowerCase() : norm;
+}
+
+function loadGitCreatedDates() {
+  if (gitDatesCache) return gitDatesCache;
+  const map = new Map();
   try {
     const out = execFileSync(
       'git',
-      ['log', '--diff-filter=A', '--format=%ad', '--date=iso', '--', filePath],
+      ['-c', 'core.quotepath=false', 'log', '--diff-filter=A', '--format=COMMIT:%ad', '--date=iso', '--name-only', '--', 'src/content/blogs'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     );
-    const lines = out.trim().split(/\r?\n/).filter(Boolean);
-    if (lines.length === 0) return null;
-    const d = new Date(lines[lines.length - 1]);
-    return Number.isNaN(d.getTime()) ? null : d;
+    let currentDate = null;
+    for (const rawLine of out.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (line.startsWith('COMMIT:')) {
+        const d = new Date(line.slice('COMMIT:'.length).trim());
+        currentDate = Number.isNaN(d.getTime()) ? null : d;
+      } else if (currentDate) {
+        // git log outputs newest-first; overwriting keeps the earliest added date per file
+        map.set(normalizeRepoPath(line), currentDate);
+      }
+    }
   } catch {
-    return null;
+    // leave map empty if git is unavailable
   }
+  gitDatesCache = map;
+  return map;
+}
+
+function gitCreatedDate(filePath) {
+  if (!filePath) return null;
+  const dates = loadGitCreatedDates();
+  const rel = path.relative(process.cwd(), filePath);
+  return dates.get(normalizeRepoPath(rel)) ?? null;
 }
 
 export function resolveDate(entry, buildDate) {
@@ -132,8 +158,17 @@ function relativeTreePath(id, key) {
   return id.slice(key.length + 1).replace(/\.md$/, '').replace(/(?:^|\/)(index|readme)$/i, '');
 }
 
+let postsCache = null;
+
 export async function getPosts() {
   const entries = await getCollection('blogs', ({ data }) => !(import.meta.env.PROD && data.draft));
+  const fingerprint = entries
+    .map((e) => `${e.id}:${e.body?.length ?? 0}:${e.data.date?.valueOf?.() ?? ''}:${e.data.title ?? ''}`)
+    .sort()
+    .join('|');
+  if (postsCache && postsCache.key === fingerprint) {
+    return postsCache.posts;
+  }
   assertNoDuplicates(entries);
 
   const buildDate = new Date();
@@ -283,6 +318,7 @@ export async function getPosts() {
   }
 
   posts.sort((a, b) => b.latest.date - a.latest.date);
+  postsCache = { key: fingerprint, posts };
   return posts;
 }
 

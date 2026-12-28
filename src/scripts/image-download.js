@@ -6,6 +6,7 @@ const MAX_ZOOM = 4;
 const ZOOM_STEP = 0.25;
 
 let modalState = null;
+let modalKeydownBound = false;
 
 function triggerBlobDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -246,14 +247,18 @@ function ensureModal() {
   state.viewport.addEventListener('pointerup', endDrag);
   state.viewport.addEventListener('pointercancel', endDrag);
 
-  // Keyboard shortcuts
-  document.addEventListener('keydown', (e) => {
-    if (!root.classList.contains('is-open')) return;
-    if (e.key === 'Escape') closeModal();
-    else if (e.key === '+' || e.key === '=') setZoom(state.zoom + ZOOM_STEP);
-    else if (e.key === '-') setZoom(state.zoom - ZOOM_STEP);
-    else if (e.key === '0') setZoom(1);
-  });
+  // Keyboard shortcuts (bind once globally so ClientRouter body swaps never stack listeners)
+  if (!modalKeydownBound) {
+    modalKeydownBound = true;
+    document.addEventListener('keydown', (e) => {
+      const active = modalState;
+      if (!active || !active.root.classList.contains('is-open')) return;
+      if (e.key === 'Escape') active.close();
+      else if (e.key === '+' || e.key === '=') active.setZoom(active.zoom + ZOOM_STEP);
+      else if (e.key === '-') active.setZoom(active.zoom - ZOOM_STEP);
+      else if (e.key === '0') active.setZoom(1);
+    });
+  }
 
   modalState = state;
   return state;

@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 
 const base = import.meta.env.BASE_URL;
-const { post } = Astro.props;
+const { post, eager = false } = Astro.props;
 const { slug, latest, versions, data } = post;
 const url = `${base}blogs/${slug}/`;
 const thumbMeta = latest.thumbnailMeta;
@@ -13,10 +13,10 @@ const versionUrl = (v) => v.version === latest.version ? url : `${base}blogs/${s
 
 <div class="card" data-category={data.category ?? ''} data-tags={(data.tags ?? []).join('|')}>
   {thumbMeta && (
-    <Image class="card__thumbnail" src={thumbMeta} alt="" width={640} height={360} loading="lazy" />
+    <Image class="card__thumbnail" src={thumbMeta} alt="" width={640} height={360} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
   )}
   {!thumbMeta && thumbUrl && (
-    <img class="card__thumbnail" src={thumbUrl} alt="" width={640} height={360} loading="lazy" />
+    <img class="card__thumbnail" src={thumbUrl} alt="" width={640} height={360} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
   )}
   <span class="card__meta">
     <span class="card__date">{dateStr}</span>
