@@ -9,6 +9,14 @@
 
 ## Posts & Document Collections
 
+- [Telegram & Discord Bot Engineering: Architecture, Fast Debugging & Agentic E2E QA](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/): v1, 2026-12-28, Software Architecture
+  - [3-Party Bot Architecture, Transport Modes, Modest Hosting & Database Selection (SQLite vs. PostgreSQL)](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/three-party-architecture-hosting-and-databases/)
+  - [Terminal Clients (TUIs) for Bot Testing: Telegram vs. Discord Ecosystem & 2026 Maintenance Rankings](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/terminal-clients-and-community-rankings/)
+  - [Agentic E2E Bot QA: Why Human TUIs Fail Agents, Verified Agentic Rankings & MCP Architectures](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/agentic-e2e-qa-clis-and-mcps/)
+  - [Authentication Models & How Local Protocol Emulators Work (Without Calling Vendor Servers)](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/authentication-models-and-local-emulators/)
+  - [Telegram Test Data Centers in 2026: What Still Works, What Broke & The Session Controller Architecture](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/telegram-test-dcs-deep-study/)
+  - [Black-Box Probing & Differential Parity: Closing the Undocumented 10–20% Emulator Gap](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/black-box-probing-and-emulator-parity/)
+  - [Production Bot QA & Hosting Playbook: Unified Decision Matrix, Anti-Patterns & Pre-Release Checklist](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/bot-qa-decision-matrix-and-playbook/)
 - [The Professional IPython Notebook System: From Scratchpad to Modular Engineering Architecture](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/): v1, 2026-12-27, Software Engineering
   - [Cell-Level Engineering: Code Folding, Modularity, Classes & Literate Documentation](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/cell-engineering-and-literate-code/)
   - [Output Curation, Stream Control & Minimalist Visualization Design](https://alaamer12.github.io/amr-tech/blogs/professional-ipython-notebook-architecture/output-curation-streams-and-visualization/)

@@ -390,5 +390,45 @@
     "height": 297,
     "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/output-curation-streams-and-visualization.md",
     "diagramIndex": 1
+  },
+  "diagram-8b1d8fe5da95e49f": {
+    "hash": "8b1d8fe5da95e49f",
+    "type": "flowchart",
+    "width": 952,
+    "height": 547,
+    "srcFile": "src/content/blogs/telegram-discord-bot-engineering-and-agentic-qa/agentic-e2e-qa-clis-and-mcps.md",
+    "diagramIndex": 1
+  },
+  "diagram-97e59fa9f3e8c2e6": {
+    "hash": "97e59fa9f3e8c2e6",
+    "type": "flowchart",
+    "width": 827,
+    "height": 498,
+    "srcFile": "src/content/blogs/telegram-discord-bot-engineering-and-agentic-qa/authentication-models-and-local-emulators.md",
+    "diagramIndex": 1
+  },
+  "diagram-3cf11e6094379677": {
+    "hash": "3cf11e6094379677",
+    "type": "flowchart",
+    "width": 1948,
+    "height": 124,
+    "srcFile": "src/content/blogs/telegram-discord-bot-engineering-and-agentic-qa/black-box-probing-and-emulator-parity.md",
+    "diagramIndex": 1
+  },
+  "diagram-e1d0222d377bae32": {
+    "hash": "e1d0222d377bae32",
+    "type": "state",
+    "width": 981,
+    "height": 522,
+    "srcFile": "src/content/blogs/telegram-discord-bot-engineering-and-agentic-qa/telegram-test-dcs-deep-study.md",
+    "diagramIndex": 1
+  },
+  "diagram-8553e1a2791ee5e6": {
+    "hash": "8553e1a2791ee5e6",
+    "type": "flowchart",
+    "width": 1311,
+    "height": 210,
+    "srcFile": "src/content/blogs/telegram-discord-bot-engineering-and-agentic-qa/three-party-architecture-hosting-and-databases.md",
+    "diagramIndex": 1
   }
 }
