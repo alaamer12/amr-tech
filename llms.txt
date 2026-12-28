@@ -9,6 +9,14 @@
 
 ## Posts & Document Collections
 
+- [Google Play & Apple App Store Policies: Enforcement Mechanics, Account Architecture & Platform Boundaries](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/): v1, 2026-12-28, Mobile Engineering
+  - [Google Play vs. Apple App Store: Shared Laws, Divergent Rules, 2026 Regional Shifts & Dual-Store Architecture](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/play-vs-app-store-policy-matrix-and-2026-shifts/)
+  - [Developer Accounts, Inactivity Termination, One-Way Upgrades, Multi-Account Rules & The 12-Tester Gate](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/developer-accounts-verification-transfers-and-testers/)
+  - [App Size Ceilings, Asset Delivery (PAD / BAA), Repetitive Content & Idea vs. Expression](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/app-size-limits-asset-delivery-and-anti-spam/)
+  - [Store Telemetry, Android Vitals, ASO Ranking Signals & Off-Store Sideload Visibility](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/store-telemetry-vitals-aso-and-sideload-visibility/)
+  - [Brand Confusion, YouTube API Wrappers, Gray-Area Case Studies & Off-Store Enforcement](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/brand-identity-youtube-wrappers-and-off-store-enforcement/)
+  - [Bypassing Store Walls: YouTube Vanced, microG & Five Historic iOS Sideloading Breakthroughs](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/android-vanced-microg-and-ios-sideloading-mechanics/)
+  - [Inside CoreTrust & TrollStore Signing Internals + Production Dual-Store Compliance Playbook](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/coretrust-trollstore-architecture-and-compliance-playbook/)
 - [Telegram & Discord Bot Engineering: Architecture, Fast Debugging & Agentic E2E QA](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/): v1, 2026-12-28, Software Architecture
   - [3-Party Bot Architecture, Transport Modes, Modest Hosting & Database Selection (SQLite vs. PostgreSQL)](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/three-party-architecture-hosting-and-databases/)
   - [Terminal Clients (TUIs) for Bot Testing: Telegram vs. Discord Ecosystem & 2026 Maintenance Rankings](https://alaamer12.github.io/amr-tech/blogs/telegram-discord-bot-engineering-and-agentic-qa/terminal-clients-and-community-rankings/)

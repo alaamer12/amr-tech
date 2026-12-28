@@ -1,4 +1,12 @@
 {
+  "diagram-a05b6fdf778e31a2": {
+    "hash": "a05b6fdf778e31a2",
+    "type": "state",
+    "width": 658,
+    "height": 719,
+    "srcFile": "src/content/blogs/app-store-policies-enforcement-and-platform-mechanics/play-vs-app-store-policy-matrix-and-2026-shifts.md",
+    "diagramIndex": 1
+  },
   "diagram-e227f9bcea7d782c": {
     "hash": "e227f9bcea7d782c",
     "type": "sequence",
