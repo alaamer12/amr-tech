@@ -85,7 +85,7 @@ function loadGitCreatedDates() {
   try {
     const out = execFileSync(
       'git',
-      ['-c', 'core.quotepath=false', 'log', '--diff-filter=A', '--format=COMMIT:%ad', '--date=iso', '--name-only', '--', 'src/content/blogs'],
+      ['-c', 'core.quotepath=false', 'log', '--no-renames', '--diff-filter=A', '--format=COMMIT:%ad', '--date=iso', '--name-only', '--', 'src/content/blogs'],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
     );
     let currentDate = null;
