@@ -4,19 +4,24 @@
 .search {
   position: relative;
   inline-size: 100%;
-  max-inline-size: 20rem;
+  max-inline-size: 34rem;
 }
 
 .search__input {
   inline-size: 100%;
-  padding: v.$spacing-xs v.$spacing-md;
-  padding-inline-start: v.$spacing-xl;
+  padding-block: 0.65rem;
+  padding-inline: 2.75rem 4.75rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: v.$radius-pill;
   color: var(--text);
   font-family: var(--font-chrome);
   font-size: v.$text-small;
+  transition: border-color v.$transition-fast, background-color v.$transition-fast;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--text-subtle) 50%, var(--border));
+  }
 
   &::placeholder {
     color: var(--text-subtle);
@@ -31,7 +36,7 @@
 
 .search__icon {
   position: absolute;
-  inset-inline-start: v.$spacing-sm;
+  inset-inline-start: 1rem;
   inset-block-start: 50%;
   transform: translateY(-50%);
   color: var(--text-subtle);
@@ -73,7 +78,7 @@
 
 .search__kbd {
   position: absolute;
-  inset-inline-end: v.$spacing-xs;
+  inset-inline-end: 0.7rem;
   inset-block-start: 50%;
   transform: translateY(-50%);
   font-family: var(--font-mono);
@@ -81,7 +86,7 @@
   color: var(--text-subtle);
   border: 1px solid var(--border);
   border-radius: v.$radius-sm;
-  padding: 0 v.$spacing-2xs;
+  padding: 0.1rem 0.45rem;
 }
 
 .search__results {

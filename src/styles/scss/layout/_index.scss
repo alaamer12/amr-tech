@@ -45,4 +45,8 @@
     color: var(--accent);
     border-color: var(--accent);
   }
+
+  &[hidden] {
+    display: none;
+  }
 }

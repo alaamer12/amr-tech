@@ -104,3 +104,50 @@ stateDiagram-v2
 ```
 
 Never hide unreviewed features behind remote flags (`Bait-and-Switch` / `Guideline 2.5.19`)—that single anti-pattern escalates straight from `REJECTED` to permanent `TERMINATED`.
+
+---
+
+## 6. Empty Paid Apps, Broken Premium Promises & Fleeceware Pricing
+
+Both stores enforce strict rules against paid apps that deliver little or no real value—and against subscriptions whose advertised features fail to unlock.
+
+### Empty Paid Apps (The *I Am Rich* Precedent)
+
+The classic cautionary case is **I Am Rich** (2008): a $999.99 iPhone app displaying nothing but a glowing red gem. Apple removed it within 24 hours, and both platforms have hardened their policies since:
+
+- **Apple App Store:** Rejected immediately under **`Guideline 4.2` (Minimum Functionality)**. Overpriced empty shells also trigger **`Guideline 2.3` (Accurate Metadata)** and **`Guideline 5.6` (Developer Code of Conduct)**. Hiding fake features behind Remote Config during review is classified as **Bait-and-Switch**, escalating directly to permanent account termination and payout forfeiture.
+- **Google Play:** Enforced under **Minimum Functionality** and **Deceptive Behavior / Fraud**. Any wave of refunds or fraud reports triggers automated **App Suspension** or permanent **Account Termination** cascading to **Associated Accounts**.
+
+![Conceptual illustration of the historic empty paid diamond app I Am Rich](./_assets/i-am-rich-empty-app.jpg)
+
+### Premium Plans Whose Features Don't Unlock (Intentional vs. Bug)
+
+Every feature listed on a **Paywall** or store listing is treated as a binding technical promise the moment a user pays.
+
+| Scenario | Apple App Store Response | Google Play Response |
+| :--- | :--- | :--- |
+| **Empty paid app (no real functionality)** | Immediate **Rejection** (`Guideline 4.2`); **Termination** if reviewer deceived | **Removal** under Minimum Functionality; **Termination** on fraud reports |
+| **Premium advertises missing / "Coming Soon" features** | **Rejection** (`Guideline 2.1` + `3.1.2`); removal & refunds if post-launch | **Policy Violation / Removal**; **Suspension** & payout hold if deceptive |
+| **Bug prevents unlocking features after payment** | Usually **Rejection** or fix request if resolved promptly | High risk: spike in **Refunds** and 1-star "scam" reviews triggers automated **Suspension** |
+
+Three automatic consequences hit production even before a formal policy strike: **refund/chargeback waves** deducted from your payout balance, **ASO ranking collapse** from 1-star "scam" reviews, and **payout holds** under `DDA` / `DPLA` while funds are reserved for affected buyers.
+
+**Safe engineering checklist:**
+- Never list "Coming Soon" features on an active paywall.
+- Always expose a working **Restore Purchases** button.
+- Run server-side **reconciliation / retry** against Google Play Billing or StoreKit 2 so a network drop never leaves a paying user locked out.
+
+### Weak Value vs. High Price: *Irrationally High Prices* & *Fleeceware*
+
+What if you **deliver** what you promised—for example, giving free users 6 hours/day and charging Premium for 7 hours/day?
+
+- **Apple App Store:** Reviewers apply a **Rip-off Test** under **`Section 3: Business` (`Irrationally High Prices`)**. A reasonable price (e.g., $3–$10/mo) for a modest perk usually passes, though auto-renewable subscriptions must deliver **ongoing value** (`Guideline 3.1.2(a)`) rather than locking an offline timer behind a recurring fee. An extreme price (e.g., $30–$100/wk) for trivial value is rejected outright.
+- **Google Play:** Google does not price-regulate honest, transparent apps, but actively removes **Fleeceware**—apps that technically work yet charge predatory subscriptions ($50–$100/mo) paired with short 3-day free trials designed to trap forgetful users.
+
+![Examples of transparent paywall screens displaying price, billing cycle, included features, and restore actions](./_assets/transparent-paywall-examples.jpg)
+
+| Pricing & Clarity Level | Apple App Store | Google Play |
+| :--- | :--- | :--- |
+| **Moderate price ($3–$10/mo)** clearly stating "+1 extra hour/day" | Usually passes (unless flagged under `3.1.2(a)` ongoing-value rule) | Passes; market conversion decides |
+| **Extreme price ($30/wk or $100/mo)** for trivial value | Rejected under **`Irrationally High Prices`** | **Fleeceware** removal risk, especially with free trials + refunds |
+| **Exaggerated copy** (claiming "Unlimited power" for +1 hour) | Rejected (`Guideline 2.3` + `3.1.2`) | **`Misleading Claims`** removal or suspension |
