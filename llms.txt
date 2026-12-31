@@ -9,6 +9,14 @@
 
 ## Posts & Document Collections
 
+- [Software Localization & Internationalization Architecture: From Startup Restarts to Multi-Plane Global Systems](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/): v1, 2026-12-31, Software Architecture
+  - [Startup-Bound Restarts vs. Reactive UI: Observer Patterns, C++/Win32 Code & Engineering ROI](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/startup-restart-vs-reactive-ui-and-cpp-tradeoffs/)
+  - [Web, Electron, Tauri & .NET MAUI Blazor Hybrid: Navigating the Native-Shell Boundary](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/web-electron-tauri-and-maui-hybrid-localization/)
+  - [Under the Hood of Localization Formats: .resx, .pak, .arsc, gettext, Qt & OS Native Layers](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/binary-resource-formats-and-os-native-layers/)
+  - [Game Engines & GPU-Rendered UI: Zero OS Widgets, Retained vs. Immediate-Mode & Engine Pipelines](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/game-engines-gpu-ui-and-immediate-mode-i18n/)
+  - [The Six-Axis Localization Taxonomy: Beyond Restart vs. Reactive to Compiled-Core Systems](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/the-six-axis-localization-taxonomy-and-architecture/)
+  - [Concurrency, Bounded Pools, Formal State Machines & Production i18n Blueprints](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/concurrency-state-machines-and-production-resilience/)
+  - [Kilobyte-Constrained Localization: Microcontrollers, IoT Firmware, RTOS Bands & Smartwatches](https://alaamer12.github.io/amr-tech/blogs/software-localization-and-i18n-architecture/embedded-iot-and-wearable-localization-architecture/)
 - [Google Play & Apple App Store Policies: Enforcement Mechanics, Account Architecture & Platform Boundaries](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/): v1, 2026-12-28, Mobile Engineering
   - [Google Play vs. Apple App Store: Shared Laws, Divergent Rules, 2026 Regional Shifts & Dual-Store Architecture](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/play-vs-app-store-policy-matrix-and-2026-shifts/)
   - [Developer Accounts, Inactivity Termination, One-Way Upgrades, Multi-Account Rules & The 12-Tester Gate](https://alaamer12.github.io/amr-tech/blogs/app-store-policies-enforcement-and-platform-mechanics/developer-accounts-verification-transfers-and-testers/)

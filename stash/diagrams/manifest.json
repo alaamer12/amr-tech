@@ -399,6 +399,14 @@
     "srcFile": "src/content/blogs/professional-ipython-notebook-architecture/output-curation-streams-and-visualization.md",
     "diagramIndex": 1
   },
+  "diagram-ea7b8199491a034c": {
+    "hash": "ea7b8199491a034c",
+    "type": "state",
+    "width": 1096,
+    "height": 417,
+    "srcFile": "src/content/blogs/software-localization-and-i18n-architecture/concurrency-state-machines-and-production-resilience.md",
+    "diagramIndex": 1
+  },
   "diagram-8b1d8fe5da95e49f": {
     "hash": "8b1d8fe5da95e49f",
     "type": "flowchart",
